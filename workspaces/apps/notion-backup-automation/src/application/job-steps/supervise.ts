@@ -16,7 +16,7 @@ import type { ActionEffect, ActPlan } from './supervisor-actions.js';
 import { actionEffect } from './supervisor-actions.js';
 
 /**
- * `supervise`: one supervisor decision on the pending incident (the plan's LLM Supervisor loop):
+ * `supervise`: one supervisor decision on the pending incident:
  * the plan, then exactly one action, saved with the decision and what the action observed. The
  * next tick re-evaluates the deterministic state first.
  */

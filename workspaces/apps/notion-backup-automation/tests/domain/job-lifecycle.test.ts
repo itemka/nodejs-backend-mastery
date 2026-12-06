@@ -89,7 +89,7 @@ const nonTerminal = jobStatuses.filter(
 
 type Rule = (job: BackupJob) => BackupJob;
 
-describe('the edges drawn in the plan’s state diagram, plus the undrawn ones', () => {
+describe('the edges drawn in the lifecycle doc’s job states, plus the undrawn ones', () => {
   const at = minutesAfter(30);
   const edges: [string, () => BackupJob, Rule, JobStatus, JobStatus][] = [
     [

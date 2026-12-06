@@ -24,7 +24,7 @@ export function loadHealthEnv(): HealthEnv {
   return healthEnvSchema.parse(process.env);
 }
 
-/** The EU QStash endpoint (S3, Step 4). Pinned so the SDK default can never drift. */
+/** The EU QStash endpoint (S3). Pinned so the SDK default can never drift. */
 export const QSTASH_EU_URL = 'https://qstash-eu-central-1.upstash.io';
 
 export const appEnvs = ['prod', 'dev', 'test'] as const;

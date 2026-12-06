@@ -13,7 +13,7 @@ export const jobKindSchema = z.enum(['scheduled', 'manual', 'forced']);
 
 export type JobKind = z.infer<typeof jobKindSchema>;
 
-/** The reserved worker path ID for the QStash smoke test (Step 20). It is never a job. */
+/** The reserved worker path ID for the QStash smoke test. It is never a job. */
 export const PING_JOB_ID = '_ping';
 
 /** The reserved worker path ID for an automatic Notion login (Phase 14). It is never a job. */

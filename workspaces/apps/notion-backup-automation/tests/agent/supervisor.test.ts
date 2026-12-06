@@ -90,7 +90,7 @@ function emailStageJob(): BackupJob {
   });
 }
 
-describe('Supervisor with provider none (Step 24 "Done when")', () => {
+describe('Supervisor with provider none', () => {
   it.each(supervisedCodes)(
     'hands a %s incident to you after exactly one decision, with no further wakeup',
     async (code) => {

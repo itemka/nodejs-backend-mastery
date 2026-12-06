@@ -5,7 +5,7 @@ import { IntegrationError } from '../../application/integration-error.js';
 import type { NotionExportFormat } from '../../config/env.js';
 
 /**
- * The texts the page object finds things by, as recorded in Phase 0 (Step 1) and by the S2
+ * The texts the page object finds things by, as recorded in Phase 0 and by the S2
  * probe: Workspace switcher → Settings → General → Export → "Workspace content" → Export.
  */
 export const NOTION_SETTINGS = {
