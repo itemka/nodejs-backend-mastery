@@ -3,6 +3,53 @@
 [Setup, limits and recovery](../README.md) live in the README. Notion's browser work is shown
 in [Notion export and login](notion-export-flow.md).
 
+## Definition Of Done
+
+What must be true when a monthly backup is done on the normal path. A job can also finish at once
+by adopting a verified backup of the period already in Drive (`backup.adopted`), with no export.
+The sections below show how each step works.
+
+```mermaid
+flowchart TD
+  subgraph Export["1 · Export"]
+    direction LR
+    Start([backup_start or<br/>the daily cron]) --> Job[One job for the<br/>period, YYYY-MM]
+    Job --> Click[Export clicked once,<br/>private pages included]
+    Click --> Email[Notion's email found:<br/>sender, DKIM, DMARC, one link]
+  end
+  subgraph Store["2 · Store"]
+    direction LR
+    Zip[ZIP downloaded,<br/>every entry checked] --> Upload[Uploaded to the<br/>Drive year folder]
+    Upload --> Hash[Drive's SHA-256 equals<br/>the local SHA-256]
+    Hash --> Sidecar[.zip.sha256 sidecar<br/>beside the ZIP, by default]
+  end
+  subgraph Report["3 · Report"]
+    direction LR
+    Size[Size compared with the<br/>last complete backup] --> Complete([COMPLETE,<br/>no more wakeups])
+    Complete --> Notice[✅ in Telegram with<br/>Open in Drive, if set up]
+  end
+  Export --> Store --> Report
+```
+
+To check a backup by hand:
+
+| Done when                      | Where to look                       | Expected                                                                                                                                                                                                        |
+| ------------------------------ | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The period's job is `COMPLETE` | `backup_list`, then `backup_status` | Kind `scheduled` for an automatic month; at most one `export.click` (saved just before the click; none when Notion already showed a running export), or `backup.adopted`                                        |
+| The ZIP is in Drive            | `<root>/<YYYY>/`                    | `notion-workspace-<YYYY-MM-DD>.zip`; its `.zip.sha256` too, unless the sidecar is off or was not written (`drive.sidecar_failed`)                                                                               |
+| The checksum matches           | The ZIP, and the sidecar if present | `shasum -a 256 -c <name>.zip.sha256` prints `OK`; without a sidecar, `shasum -a 256 <name>.zip` prints `result.sha256`                                                                                          |
+| The size is normal             | The size event in `backup_status`   | `export.size` with a comparison to the last backup. `no earlier backup` or `not compared` means none was made, and `export.shrunk` means much smaller: open the ZIP in both cases                               |
+| You were told                  | Telegram, when configured           | "✅ Notion backup stored" with the size (an adopted backup has no file count), folder and duration; after `export.shrunk`, "⚠️ Backup stored, but much smaller than the last one". A failed send is only logged |
+| Nothing runs afterwards        | `backup_health`, the QStash console | The next day's `lastCron.ok`; no message for the job                                                                                                                                                            |
+
+`backup_status` shows a job's last 10 events; the Redis list `{nba:<APP_ENV>}:events:<jobId>`
+keeps the newest 200.
+
+In production jobs so far, the export email arrived 9.5 min to 8 h 21 min after the click. Past
+45 min the job sends a ⏳ notice and keeps checking; with no email within the timeout (default
+48 h) it needs attention. Reference run: `2026-12`, the first month that started by itself,
+stored 196 files (10.6 MB) in 21 min.
+
 ## One Backup — Call Sequence
 
 A `backup_start` on the normal path, with no backup of the period in Drive yet. Each `QStash →
