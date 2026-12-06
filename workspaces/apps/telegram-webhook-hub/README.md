@@ -73,7 +73,9 @@ secret manager and Vercel, never in the repository.
    the build defaults: `vercel-build` builds the shared contracts first. Functions run in `fra1`;
    webhook/messages allow 30 s, health 10 s.
 4. Add Production variables, marking credentials and the integration registry Sensitive. Deploy
-   and set the local `APP_BASE_URL` to the production origin. Redeploy after runtime config changes.
+   through Git, and set the local `APP_BASE_URL` to the production origin. Redeploy after runtime
+   config changes. A Vercel CLI deploy from this checkout uploads untracked files
+   ([details](../notion-backup-automation/README.md#security-and-maintenance)).
 5. Inspect, register and test the webhook:
 
    ```sh
@@ -143,6 +145,19 @@ credentials for the webhook secret, each integration and MCP. Updates never supp
 The shared [cleanup procedure](../notion-backup-automation/README.md#deployment-cleanup)
 covers retention and dry-runs. This project's GitHub variable is `VERCEL_TELEGRAM_HUB_PROJECT_ID`.
 Removed deployments cannot be rolled back to.
+
+### Rollback and retirement
+
+Roll back the hub and an integration together when a change touched their shared contract,
+routes or tokens, so both sides still match. The hub keeps owning the webhook; no integration
+registers its own.
+
+To retire the hub, retire every integration first, then delete the webhook with the Bot API's
+`deleteWebhook`, delete the Vercel project, and remove the keys under `HUB_KEY_PREFIX`. Remove
+the hub's row from the [cleanup workflow](../../../.github/workflows/vercel-deployment-cleanup.yml)'s
+matrix, then the `VERCEL_TELEGRAM_HUB_PROJECT_ID` variable; if no project is left in the matrix,
+disable or delete the workflow instead. Delete the bot in BotFather only if you no longer want it
+for anything else.
 
 ## Routing and API
 

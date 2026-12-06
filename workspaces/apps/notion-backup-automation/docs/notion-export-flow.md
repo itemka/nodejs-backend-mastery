@@ -61,6 +61,9 @@ retained; valid `token_v2` and file-host `file_token` cookies are required. The 
 is saved in Redis and checked again headlessly. A waiting production job resumes through QStash
 when publishing is configured; otherwise use `backup_retry`. Dev jobs resume with `dev:tick`.
 
+Both cookies have lasted one year from each sign-in, which sets the expiry the login warnings
+count down to. A new sign-in, manual or automatic, leaves the other sessions signed in.
+
 ## Automatic Sign-In — `_notion-login`
 
 ```mermaid
