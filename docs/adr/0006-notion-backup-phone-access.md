@@ -1,6 +1,6 @@
 # ADR-0006: Notion Backup Phone Access
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Decision date:** 2026-11-03 (revises the choice of 2026-10-23)
 - **Recorded:** 2026-11-02, revised 2026-11-03
 
@@ -16,7 +16,7 @@ Mac:
 - **Google re-login:** the refresh token lived in the `GOOGLE_REFRESH_TOKEN` Vercel variable, so
   replacing it meant `auth:google` on the Mac (a loopback redirect) plus a redeploy.
 
-On 2026-10-23 (a grill-me session, plan revision 4) Claude's custom connectors offered OAuth or no
+On 2026-10-23 (a grill-me session) Claude's custom connectors offered OAuth or no
 auth, not a fixed header. The app therefore got its own OAuth 2.1 authorization server, which was
 built and reviewed on 2026-11-02 but never merged.
 
@@ -76,13 +76,18 @@ months unused.
   and the minor limits on the OAuth endpoints) were all about the OAuth server, so they no longer
   apply.
 
-Open when revised (2026-11-03), to be resolved before this ADR is accepted:
+Open when revised (2026-11-03), to be resolved before this ADR is accepted. Status on 2026-12-06,
+when the owner accepted it:
 
-- **S8:** whether Google accepts the Web client's redirect on `<app>.vercel.app` for the unverified
-  In-production app from a phone, and whether the Desktop client's Drive Picker grants cover the
-  Web client's token.
-- **The fresh-session attack** that the [ADR process](./README.md#writing-an-adr) asks for has not
-  been run on the revised decision.
+- **Resolved, S8 GO (2026-11-03):** Google accepted the Web client's redirect on
+  `<app>.vercel.app` from a phone, behind the "Google hasn't verified this app" screen, and asked
+  for no further domain proof. The Drive Picker grants belong to the Cloud project, so they cover
+  the Web client's token: `drive:check` passed C1–C4 on it. After `GOOGLE_REFRESH_TOKEN` was
+  removed from Vercel, production ran on the Redis envelope alone. That token still passed the
+  daily Google probe on 2026-12-06 and stored the 2026-12 backup.
+- **Waived: the fresh-session attack** that the [ADR process](./README.md#writing-an-adr) asks
+  for before acceptance. This is an explicit exception: the owner read this ADR and accepted it
+  without the attack, after the decision had run in production since 2026-11-03.
 
 ## Alternatives
 

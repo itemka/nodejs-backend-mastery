@@ -1,6 +1,6 @@
 # ADR-0005: Notion Backup Serverless Runtime
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Decision date:** 2026-10-01
 - **Recorded:** 2026-10-30
 
@@ -50,8 +50,9 @@ Run the app as plain Vercel Hobby functions in `fra1`, with no framework and no 
 
 ## Consequences
 
-- Nothing runs between jobs: with no active job, QStash carries no messages, and the daily cron is
-  the only scheduled invocation.
+- Nothing runs between jobs: with no active job, QStash carries no backup wakeups, and the daily
+  cron is the only scheduled invocation. The one exception, added on 2026-11-05, is an automatic
+  Notion login (`_notion-login`), at most once a day, when the session is lost or near expiry.
 - Tick boundaries carry real cost: every step needs a saved marker, and crash, duplicate and
   concurrency behavior needs its own tests. The state machine is the largest part of the app.
 - The ZIP size is capped. Unpacked Chromium uses 210 MB of `/tmp`, leaving about 290 MB. In the
@@ -63,7 +64,9 @@ Run the app as plain Vercel Hobby functions in `fra1`, with no framework and no 
   pings stop.
 - The app depends on Notion's Settings UI, which can change without notice (`NOTION_UI_CHANGED`),
   and on a browser session that a person must renew. Warnings 30, 7 and 1 days before expiry and an
-  automatic resume after `auth:notion` limit that cost, but do not remove it.
+  automatic resume after `auth:notion` limit that cost, but do not remove it. Since 2026-11-05 an
+  optional email-code login (`NOTION_AUTO_LOGIN_ENABLED`) renews the session by itself; a person
+  runs `auth:notion` when it is off or fails.
 - `--single-process` Chromium is required on Vercel, and early spike runs left 265 MB core dumps
   holding browser memory. The launcher therefore disables core dumps and deletes any it finds.
 - Hobby's non-commercial term fits this personal use and would have to be revisited for any other.
@@ -71,7 +74,8 @@ Run the app as plain Vercel Hobby functions in `fra1`, with no framework and no 
   uses its retry budget, then reports. Telegram and Gemini are optional: a failed notification is
   only logged, and without the model an incident goes straight to the owner.
 
-Open when recorded (2026-10-30), to be resolved before this ADR is accepted. Status on 2026-11-02:
+Open when recorded (2026-10-30), to be resolved before this ADR is accepted. Status on
+2026-12-06, when the owner accepted it:
 
 - **Resolved: a real backup has run on this runtime.** Job `2026-10-r3` stored 190 files (7.9 MB)
   on 2026-10-31, and the acceptance job `2026-11` stored 189 files on 2026-11-02 with the final
@@ -80,15 +84,18 @@ Open when recorded (2026-10-30), to be resolved before this ADR is accepted. Sta
   private pages" toggle being off; the app now turns it on and checks it. Three measured export
   emails took about 4 h 20 min to arrive and a fourth about 8 h 21 min, so a job usually sends the
   late-email notice.
-- **Mostly resolved: the final Google token is in place.** Google published the OAuth app without
+- **Resolved: the final Google token is in place.** Google published the OAuth app without
   verification on 2026-11-01, once it had a home page, privacy policy, terms and an authorized
-  domain. The daily Google probe still passing after 2026-11-08 confirms the token has no 7-day
-  limit.
-- **Mostly resolved: auto-start is on** (`AUTO_START_ENABLED=true` since 2026-11-02, after the
-  acceptance job). No month has yet started by itself; the first automatic run is due on
-  2026-12-01.
-- **The fresh-session attack** that the [ADR process](./README.md#writing-an-adr) asks for has not
-  been run.
+  domain. The daily Google probe passed on 2026-11-11 and still passes on 2026-12-06, so the token
+  has no 7-day limit.
+- **Resolved: a month starts by itself** (`AUTO_START_ENABLED=true` since 2026-11-02). The daily
+  cron created job `2026-12` (kind `scheduled`) at 04:27 UTC on 2026-12-01. It clicked Export once.
+  The email arrived after 9.5 min and was found at the +5 + 15 min check. The job stored 196 files
+  (10.6 MB) at 04:48 UTC, 21 min after it started. Drive's SHA-256 matched the job's, and the
+  `.sha256` sidecar was beside the ZIP. The ✅ reached Telegram, and nobody was at the keyboard.
+- **Waived: the fresh-session attack** that the [ADR process](./README.md#writing-an-adr) asks
+  for before acceptance. This is an explicit exception: the owner read this retrospective record
+  and accepted it without the attack, with three monthly backups as evidence.
 
 ## Alternatives
 
@@ -105,7 +112,7 @@ Open when recorded (2026-10-30), to be resolved before this ADR is accepted. Sta
 - **The Notion API or a Notion MCP:** rejected, because the requirement is Notion's official export
   ZIP.
 - **Storing a password or automating MFA:** rejected. An email-code login, which opens no new way
-  into the account, is planned separately behind its own spike.
+  into the account, was added later behind its own spike (S7, 2026-11-05).
 - **Postgres for state:** deferred until history queries appear. Jobs, leases and events need only
   the Redis database that already exists.
 
