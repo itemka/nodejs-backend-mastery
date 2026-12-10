@@ -42,7 +42,7 @@ export function decisionsRemaining(incident: Incident, limits: AgentLimits): num
 }
 
 /**
- * The deterministic preconditions of each action (the plan's action table). `notify_user` is
+ * The deterministic preconditions of each action. `notify_user` is
  * always allowed, and the incident's last decision may only be `notify_user`, so supervision
  * always ends with you told.
  */

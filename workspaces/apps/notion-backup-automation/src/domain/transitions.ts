@@ -5,7 +5,7 @@ import { isTerminal, isWorkingStatus, stageOfWorkingStatus } from './statuses.js
 
 const workStatuses = ['TRIGGERING_EXPORT', 'WAITING_FOR_EMAIL', 'EMAIL_FOUND'] as const;
 
-/** The forward edges of the state machine (see the plan's State Machine section). */
+/** The forward edges of the state machine (drawn in docs/backup-lifecycle.md § Job States). */
 const forwardEdges: Readonly<Record<JobStatus, readonly JobStatus[]>> = {
   CANCELLED: [],
   COMPLETE: [],

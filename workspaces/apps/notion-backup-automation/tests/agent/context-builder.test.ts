@@ -30,7 +30,7 @@ function contextFor(job: BackupJob, inspected?: { events: JobEvent[]; health: He
 }
 
 describe('buildAgentContext', () => {
-  it('builds the plan’s context shape from the job, field by field', () => {
+  it('builds the supervisor’s context shape from the job, field by field', () => {
     const context = contextFor(supervisedJob('NOTION_UI_CHANGED'));
 
     expect(context).toEqual({

@@ -23,7 +23,7 @@ export interface ErrorDefinition {
 const retryLater =
   'Wait for the service to recover; the job retries by itself, or run backup_retry.';
 const checkLogs = 'Check the logs and events for this job, then run backup_retry.';
-/** `auth:notion` resumes a job that waits for the Notion login (Step 21). */
+/** `auth:notion` resumes a job that waits for the Notion login. */
 const notionLoginFix = 'Run auth:notion; it resumes the job (or run backup_retry).';
 
 /** Every error code the job can record. Messages never contain runtime data. */

@@ -8,7 +8,7 @@ const googleAccessToken = ['ya29', 'a0AbCdEfGhIjKlMnOpQrStUv'].join('.');
 const googleRefreshToken = `1//${'0gAbCdEfGhIjKlMnOpQrStUvWxYz'}`;
 const telegramBotToken = ['8123456789', `AAH${'x'.repeat(32)}`].join(':');
 
-/** The Step 28 log check: no URL with a query may remain. */
+/** The log check from the hardening drills: no URL with a query may remain. */
 const urlWithQuery = /https?:\/\/[^" ]*\?/;
 
 describe('redactString', () => {

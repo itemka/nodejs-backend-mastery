@@ -114,7 +114,8 @@ flowchart LR
 
 Stored files are `notion-workspace-<YYYY-MM-DD>.zip` and, by default, a `.zip.sha256` sidecar.
 Download both to check a local copy with `shasum -a 256 -c <name>.zip.sha256`. A sidecar failure is
-recorded as an event and does not invalidate the verified ZIP.
+recorded as an event and does not invalidate the verified ZIP. The app never deletes a verified
+backup (only an upload Drive could not verify); remove old backups in Drive by hand.
 
 ## Local setup
 
@@ -130,12 +131,23 @@ chmod 600 workspaces/apps/notion-backup-automation/.env.local
 Fill `.env.local` from your secret manager. The CLI reads this app's file; shell variables win.
 Use `APP_ENV=dev` for development and explicitly use `APP_ENV=prod` for production credentials.
 
-1. Provision Upstash Redis and set its REST credentials, `APP_ENV`, and `APP_ENCRYPTION_KEY`
+1. Provision Upstash Redis with eviction **off**: an evicted key would lose a job or an encrypted
+   credential. Set its REST credentials, `APP_ENV`, and `APP_ENCRYPTION_KEY`
    (`openssl rand -base64 32`). Keep the key: existing encrypted credentials need it.
 2. In Google Cloud, enable Gmail and Drive APIs and create a **Desktop OAuth client**. Configure
-   `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. For ongoing automation, use an appropriate
-   production consent setup: external apps in Testing issue
-   [refresh tokens that expire after seven days](https://developers.google.com/identity/protocols/oauth2#expiration).
+   `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. External apps in Testing issue
+   [refresh tokens that expire after seven days](https://developers.google.com/identity/protocols/oauth2#expiration),
+   so publish the app (Audience → **Publish app**). Google allows that only once Branding has a
+   home page, privacy policy and terms (this app serves `/`, `/privacy` and `/terms`) and an
+   authorized domain. Do not submit it for verification: consent then shows "Google hasn't
+   verified this app", which is expected, and the app allows 100 users over its lifetime.
+   After publishing, consent again (step 3) for every environment in use; for a deployed app,
+   that is `APP_ENV=prod pnpm --filter notion-backup-automation auth:google`, then the
+   `?probe=google` and `?probe=drive` checks in [Deployment](#deployment). Let the old Testing
+   token expire. Never use **Remove access** for it: that revokes the app's other tokens too.
+   This also applies when `auth:google` fails with `MISSING_REFRESH_TOKEN`: its hint says to
+   remove the app, but while a deployment uses a token of this app, run `auth:google` again
+   instead (it always asks for consent, so Google should return a token).
 3. Run `pnpm --filter notion-backup-automation auth:google`. Consent as the account holding the
    Gmail and Drive data, granting `gmail.readonly` and `drive.file`. The CLI saves the refresh
    token to `.env.local` and, when Redis and encryption are configured, to Redis for `APP_ENV`.
@@ -151,6 +163,16 @@ Use `APP_ENV=dev` for development and explicitly use `APP_ENV=prod` for producti
 
 If Chrome is unavailable, install the fallback with
 `pnpm --filter notion-backup-automation exec playwright-core install chromium`.
+
+The adapters assume four things stay true:
+
+- You are a workspace owner, and the only active member; guests don't count. Notion shows the
+  export's **Include private pages** toggle only then, and the app turns it on because the
+  workspace's content is private. Without it the export fails with `NOTION_UI_CHANGED`.
+- Notion's UI is in English, for the Settings labels.
+- Notion's email notifications are on.
+- Notion's mail reaches this Gmail mailbox directly. Forwarded or POP-fetched mail may lack
+  Gmail's own `Authentication-Results`, which the email checks require.
 
 `drive.file` only exposes files the app created or folders granted through the Picker. In an
 existing root, a missing year folder is created only if its year is later than all visible
@@ -216,7 +238,9 @@ Optional live checks use credentials and external services:
   removed afterward.
 - `pnpm --filter notion-backup-automation test:live:drive`: creates and deletes probe files.
 - `pnpm --filter notion-backup-automation test:agent-live`: sends synthetic incidents to Gemini.
-  Run this before changing `AGENT_MODEL_NAME`.
+  Run this before changing `AGENT_MODEL_NAME`. One run sends 7 requests and repeats each once
+  after a 429 or 503, so up to 14. They count against the model's daily quota, which production
+  decisions share: check the Gemini rate limits in [Resources](#resources) first.
 
 ## Deployment
 
@@ -224,7 +248,11 @@ Create a Vercel project with Root Directory `workspaces/apps/notion-backup-autom
 Preset Other, Node 24, and **Include source files outside the Root Directory** enabled. Keep the
 build settings from [package.json](package.json) and [vercel.json](vercel.json): `vercel-build`
 builds `@workspaces/telegram-contracts`; the worker and cron include Chromium and allow 300 s,
-Google re-login 120 s. Region is `fra1`.
+Google re-login 120 s. Region is `fra1`. Vercel functions cannot resolve the repository's
+three-segment `@workspaces/packages/*` names, so the functions use npm packages and the
+two-segment `@workspaces/telegram-contracts`; `@workspaces/cli-output` is a dev dependency for
+the CLI only. Deploy through Git, not with the Vercel CLI from this checkout
+([why](#security-and-maintenance)).
 
 1. Set Production variables from your secret manager. Keep credentials Production-only and
    Sensitive; start with `APP_ENV=prod` and `AUTO_START_ENABLED=false`. Generate separate auth
@@ -263,7 +291,11 @@ Google re-login 120 s. Region is `fra1`.
    to the worker, `/mcp` and `/api/integrations/telegram`, and an unauthenticated GET to
    `/api/cron/daily`, must return 401.
 
-6. Use `backup_health` to inspect configuration, probe results and cron history. With Gemini
+6. With `HEARTBEAT_PING_URL` set, check healthchecks.io after the first scheduled cron: the
+   check shows its ping and is **Up**. The cron still succeeds when the ping fails, logging only
+   `heartbeat.failed`, so this is the only proof the ping arrives. Also check that the check's
+   alert integration (email here) is on, since **Up** does not prove it.
+7. Use `backup_health` to inspect configuration, probe results and cron history. With Gemini
    enabled, `backup_health({ checkAgent: true })` checks one synthetic decision. Run an acceptance
    backup with `backup_start`, inspect its Drive ZIP, then enable auto-start and redeploy.
 
@@ -294,7 +326,9 @@ subscriptions. Requests with an `Origin` header require a match in `MCP_ALLOWED_
 
 Limits: 60 MCP requests/hour, 10 `backup_process` calls/job/hour and 5 agent checks/hour.
 Tool refusals return `isError: true` with a code and message. Views omit credentials, email
-content and download URLs.
+content and download URLs. After a deploy that adds a field to a tool's output, reconnect MCP
+clients that cache tool schemas: when `backup_health` gained `notionLogin`, clients connected
+before the deploy rejected its answer until they reconnected.
 
 #### Client setup
 
@@ -378,10 +412,15 @@ Redis token access is verified, the environment fallback can be retired. CLI `au
 also updates Redis for `APP_ENV` without redeployment; a later passing daily probe or
 `backup_retry` resumes a job it did not resume itself.
 
+To go back to the variable token: run `auth:google`, set the new `GOOGLE_REFRESH_TOKEN` in
+Vercel and redeploy, and only then delete the `{nba:prod}:secret:google-refresh-token` envelope,
+which would otherwise take precedence. Check `?probe=google` and `?probe=drive` afterwards.
+
 ## Operations and recovery
 
 Start with `backup_status`, `backup_health` and `cli doctor`. Redis retains the newest 200 events
-per job; MCP status shows ten. Public health does not test dependencies.
+per job; MCP status shows ten. Public health does not test dependencies. To check that a backup is
+done, follow the [Definition of Done](docs/backup-lifecycle.md#definition-of-done).
 
 <a id="worker-and-daily-cron"></a>
 
@@ -443,6 +482,15 @@ budget and no retry of the login itself. A failed queue publish also consumes th
 Challenges, ambiguous emails or invalid credentials require manual `auth:notion`. Enable it in
 only one environment to avoid repeated login notices. Results appear under `notionLogin` in health.
 
+To test it end to end, as on 2026-11-05: with no active job (a job's download needs the session
+too) and with time to run `auth:notion` afterwards, delete
+`{nba:prod}:secret:notion-storage-state` in the Upstash console and call `?probe=notion`. Its
+answer has `notionLogin: "queued"`; about a minute later "🔑 Notion login renewed" arrives, when
+Telegram is configured, and the next probe answers `notionSession: "valid"`. A first answer of
+`refused` means the day's attempt was already used. A second deletion within 24 h answers
+`notionLogin: "refused"` and sends one "🔑 Notion access is gone". Either way, finish with
+`auth:notion` and a probe answering `notionSession: "valid"`.
+
 Thrown cron sub-step failures produce HTTP 500 and a `/fail` heartbeat; failed access probes
 are recorded separately and do not necessarily fail the cron. Configure healthchecks.io for
 a daily ping with a one-day grace period. [Vercel does not retry failed cron invocations](https://vercel.com/docs/cron-jobs/manage-cron-jobs#cron-job-error-handling).
@@ -455,12 +503,12 @@ Run credential commands with the intended `APP_ENV` and Redis settings. After a 
 | Code or symptom                                        | Action                                                                                                                                                        |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NOTION_SESSION_EXPIRED`, challenge or wrong workspace | Run `APP_ENV=prod pnpm --filter notion-backup-automation auth:notion`; check `NOTION_WORKSPACE_*` for a workspace mismatch                                    |
-| `GOOGLE_AUTH_REQUIRED`                                 | Use the re-login link, or `APP_ENV=prod pnpm --filter notion-backup-automation auth:google`                                                                   |
+| `GOOGLE_AUTH_REQUIRED`                                 | After a revoke, password change or 6 months unused: re-login link, or `APP_ENV=prod pnpm --filter notion-backup-automation auth:google`                       |
 | `DRIVE_ROOT_INACCESSIBLE`                              | Run `drive:check`; re-pick root/year folders. Check all C1–C4 results                                                                                         |
 | `NOTION_UI_CHANGED`, `EMAIL_UNRECOGNIZED`              | Check Notion's current UI/email shape, update the owning adapter and fixtures, deploy, then retry                                                             |
 | `EMAIL_TIMEOUT`                                        | Check Gmail/Notion notifications; Retry searches again, Retry from scratch starts another export if allowed                                                   |
 | `TMP_SPACE_INSUFFICIENT`, repeated `TRANSFER_TIMEOUT`  | Inspect ZIP size, free space and timings. The ZIP must fit beside a 16 MiB reserve and transfer within one worker invocation; no fixed 250 MB cap is enforced |
-| Service outage or download/ZIP/checksum error          | Read the job's code and events, verify the service or archive, then retry; checksum-mismatched uploads are deleted                                            |
+| Service outage or download/ZIP/checksum error          | Read the job's code and events, verify the service or archive, then retry; check the unverified upload in log `drive.upload.delete_failed` before deleting it |
 | `CONFIG_INCOMPLETE`, failed QStash smoke               | Check named variables, production origin, signing keys and deployed Chromium packaging; redeploy after config changes                                         |
 | `STATE_SCHEMA_INVALID`                                 | Inspect the stored job against its schema before repair; do not erase state as a routine retry                                                                |
 | Telegram silent or callbacks refused                   | Check both apps' health, notifier settings, token, route URL and matching namespace; inspect hub webhook info                                                 |
@@ -483,6 +531,12 @@ The complete code-to-fix reference lives in [src/domain/error-catalog.ts](src/do
   separate across MCP, cron and Telegram, and maintain dev/prod namespaces when rotating them.
 - Keep Chromium core dumps disabled in the Vercel launcher; a memory dump can contain session
   credentials. The launcher also clears leftover core files from `/tmp`.
+- Deploy through Git. A Vercel CLI deploy from this checkout on 2026-11-03 did not apply
+  `.gitignore` and uploaded `.mcp.env`, seven workspaces' `.env` files and a TLS key: the CLI's
+  default exclusions cover `.env.local` and `.env.*.local`, not `.env` or `.mcp.env`. If you
+  must use the CLI, deploy from a clean `git archive` tree.
+- If a Notion session may have leaked, use Notion's **Log out of all devices**. It ends the
+  app's session too; the automatic login or `auth:notion` then signs the app in again.
 - When Notion changes, use `dev:trigger --dry-run --headed`, update selectors or email fixtures,
   then run the relevant unit/browser checks before an acceptance backup.
 
@@ -502,6 +556,58 @@ Preview both projects through **Clean up Vercel deployments → Run workflow →
 For a local preview, export `VERCEL_TOKEN`, `VERCEL_TEAM_ID`, `VERCEL_PROJECT_ID` and
 `VERCEL_PROJECT_NAME`, then run `node scripts/cleanup-vercel-deployments.mjs` from the repository
 root. It defaults to dry-run; deletion requires `--apply`. Vercel's own retention still applies.
+
+### Retiring the app
+
+- **Vercel:** delete the project, which removes its variables and cron. Remove this app's entry
+  from the cleanup workflow's matrix, then the `VERCEL_NOTION_BACKUP_PROJECT_ID` variable.
+- **Upstash:** delete the keys under `{nba:<env>}:*` for each retired environment (`prod`,
+  `dev`, `test`). Delete only the retiring deployments' QStash messages and dead-letter entries,
+  those whose destination is that deployment's `APP_BASE_URL` followed by `/api/jobs/process/…`:
+  the database and QStash may serve other apps and deployments.
+- **Notion:** **Log out of all devices** ends the app's saved session, and yours elsewhere.
+- **Google:** delete the Desktop and Web OAuth clients, or the Cloud project. **Remove access**
+  in your Google Account revokes every token of the app, production included, so use it only
+  here. Picker grants and the backup ZIPs stay in your Drive. Picker grants belong to the Cloud
+  project, so a reinstall under a new project must pick the folders again
+  (`auth:google --pick-folders`).
+- **Clients:** run `claude mcp remove notion-backup --scope user`, do the same in other MCP
+  clients, and remove the claude.ai connector.
+- **Telegram:** remove each retiring deployment's route from the hub's `HUB_INTEGRATIONS`: its
+  `TELEGRAM_INTEGRATION_ID`, else `nb-<APP_ENV>` (`nb-prod`, `nb-dev`). If
+  `HUB_LEGACY_INTEGRATION_ID` names a removed route, delete that variable; an empty value fails
+  validation. Then redeploy the hub. The registry needs at least one integration: if none
+  remains, [retire the hub](../telegram-webhook-hub/README.md#rollback-and-retirement) instead.
+- **Other services:** delete the Gemini API key and the healthchecks.io check, and archive the
+  1Password note "Notion Backup Agent".
+- **Repository:** delete this workspace, run `pnpm install` to update the lockfile, and update
+  the [C4 model](../../../docs/architecture/workspace.dsl), the repo map and the hub's docs.
+
+To turn off only the automatic Notion login, set `NOTION_AUTO_LOGIN_ENABLED=false` and redeploy.
+
+## Build history
+
+The app was built from 2026-09-30 to 2026-11-05 (PRs #53–#81), then documented and refactored
+in PRs #82–#87. [ADR 0005](../../../docs/adr/0005-notion-backup-serverless-runtime.md) and
+[ADR 0006](../../../docs/adr/0006-notion-backup-phone-access.md) record its decisions. The build
+plan was a local working file and is not in the repository. Code comments and tests name its
+spikes and phases:
+
+| Label    | What it proved or added                                                                                               | When                     |
+| -------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| Phase 0  | The manual export, its email, download link and ZIP, recorded before building                                         | 2026-09-30 to 2026-10-01 |
+| S1       | A Git deployment of this workspace on Vercel                                                                          | 2026-10-02               |
+| S2       | Serverless Chromium with a restored Notion session on Vercel, on three days                                           | 2026-10-02 to 2026-10-18 |
+| S3       | QStash EU semantics: signatures, delays, deduplication, `Retry-After`, 489 and parallelism 1                          | 2026-10-02               |
+| S4       | The whole transfer in one invocation through `/tmp`                                                                   | 2026-10-19               |
+| S5       | The supervisor's decisions on the Gemini model (`test:agent-live`)                                                    | 2026-10-30               |
+| S6       | `drive.file` on the existing root: checks C1–C4; fallback 1 is a Picker grant, 2 an app-owned root, 3 a broader scope | 2026-10-18               |
+| S7       | Notion's email-code login from Vercel, on three days                                                                  | 2026-11-03 to 2026-11-05 |
+| S8       | The Web client's re-login from a phone; the Picker grants cover its token                                             | 2026-11-03               |
+| Phase 13 | Phone access: the claude.ai connector header and the Google re-login by link                                          | 2026-11-03               |
+| Phase 14 | The automatic Notion login                                                                                            | 2026-11-05               |
+
+S6's fallback 3 needs the owner's approval. Spike code was never merged.
 
 ## Resources
 
@@ -523,7 +629,8 @@ not here.
   [Branding](https://console.cloud.google.com/auth/branding?project=notion-backup-agent) (home,
   privacy and terms pages),
   [Enabled APIs](https://console.cloud.google.com/apis/dashboard?project=notion-backup-agent),
-  [account access](https://myaccount.google.com/connections) (revoke the grant).
+  [account access](https://myaccount.google.com/connections) (Remove access revokes every
+  token of the app; see [Retiring the app](#retiring-the-app)).
 - **Gemini:** [rate limits](https://aistudio.google.com/rate-limit?timeRange=last-1-day&project=notion-backup-agent),
   [API keys](https://aistudio.google.com/apikey).
 - **Gmail:** [Notion export emails](https://mail.google.com/mail/u/0/#search/from%3Anotify%40mail.notion.com+subject%3A%22Your+workspace+export+is+ready%22),

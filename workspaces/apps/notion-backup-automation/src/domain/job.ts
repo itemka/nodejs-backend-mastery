@@ -18,7 +18,7 @@ import {
 
 const timestamp = z.iso.datetime();
 
-/** The supervisor's closed action set (see the plan's LLM Supervisor section). */
+/** The supervisor's closed action set (README § Supervisor). */
 export const agentActionNames = [
   'inspect_status',
   'check_notion_session',

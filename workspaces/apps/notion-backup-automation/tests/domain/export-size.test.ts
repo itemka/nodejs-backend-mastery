@@ -6,7 +6,7 @@ const previous = { entryCount: 198, jobId: '2026-10', sizeBytes: 8_907_221 };
 const shrink = { previousEntryCount: 198, previousJobId: '2026-10', previousSizeBytes: 8_907_221 };
 
 describe('compareWithPrevious', () => {
-  it('flags the Step 16 export: 3 files and 1,104 bytes against 198 files and 8.9 MB', () => {
+  it('flags the 2026-10-23 export: 3 files and 1,104 bytes against 198 files and 8.9 MB', () => {
     expect(compareWithPrevious({ entryCount: 3, sizeBytes: 1104 }, previous)).toEqual(shrink);
   });
 

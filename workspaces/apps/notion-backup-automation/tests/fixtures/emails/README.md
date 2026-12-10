@@ -1,7 +1,7 @@
 # Email Fixtures
 
 Hand-written stand-ins for Gmail `users.messages.get` (`format=full`) responses. They copy the
-shape of the Notion export email recorded in Phase 0 (see the plan's Phase 0 Findings), with no
+shape of the Notion export email recorded in Phase 0 (see the README's [build history](../../../README.md#build-history)), with no
 real data: the mailbox is `user@example.com`, IPs are documentation addresses, and every link,
 DKIM signature and ID is a placeholder.
 
