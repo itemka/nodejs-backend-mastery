@@ -24,7 +24,7 @@ jobs:
       root_build: ${{ steps.detect.outputs.root_build }}
       docs_only: ${{ steps.detect.outputs.docs_only }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: detect
@@ -117,11 +117,11 @@ jobs:
         run: |
           echo "Changed-workspace detection failed; refusing to pass the required quality gate."
           exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Enable Corepack (pnpm)
         run: corepack enable
       - name: Setup Node 24.x
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24.x
           cache: pnpm
@@ -151,7 +151,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
@@ -166,11 +166,11 @@ jobs:
       matrix:
         workspace: ${{ fromJSON(needs.detect.outputs.workspaces) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Enable Corepack (pnpm)
         run: corepack enable
       - name: Setup Node 24.x
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24.x
           cache: pnpm
@@ -196,11 +196,11 @@ jobs:
     if: needs.detect.outputs.docs_only != 'true' && needs.detect.outputs.root_build == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Enable Corepack (pnpm)
         run: corepack enable
       - name: Setup Node 24.x
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24.x
           cache: pnpm
@@ -216,7 +216,7 @@ jobs:
     if: always() && needs.detect.outputs.docs_only != 'true' && ( github.event_name == 'pull_request' || github.ref == 'refs/heads/main' )
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # Dependency-vulnerability auditing is enforced by the required Snyk checks and the
@@ -224,7 +224,7 @@ jobs:
       # `pnpm dlx audit-ci --high` step was removed: npm retired the legacy audit endpoints
       # that `pnpm audit` calls, so it now always fails with HTTP 410
       # (ERR_PNPM_AUDIT_BAD_RESPONSE). Check name kept as "Audit / Gitleaks" for branch protection.
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -239,11 +239,11 @@ jobs:
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # Required for proper blame/PR decoration
       - name: Cache SonarCloud packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.sonar/cache
           key: ${{ runner.os }}-sonar
@@ -254,7 +254,7 @@ jobs:
           echo "Fork PR detected: skipping SonarCloud scan (no secrets exposed)."
       - name: SonarCloud Scan
         if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && env.SONAR_TOKEN != '') || (github.event_name == 'pull_request' && !github.event.pull_request.head.repo.fork && env.SONAR_TOKEN != '')
-        uses: SonarSource/sonarqube-scan-action@v6
+        uses: SonarSource/sonarqube-scan-action@v8
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Needed for PR decoration, if any
         with:

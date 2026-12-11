@@ -4,10 +4,12 @@ on:
   pull_request:
     paths:
       - "docs/architecture/**"
+      - ".github/workflows/docs-architecture.yml"
   push:
     branches: [main]
     paths:
       - "docs/architecture/**"
+      - ".github/workflows/docs-architecture.yml"
 
 permissions:
   contents: read
@@ -21,7 +23,7 @@ jobs:
     name: Validate Structurizr workspace
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate workspace.dsl
         run: |
