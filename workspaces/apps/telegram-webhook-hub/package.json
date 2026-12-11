@@ -14,7 +14,7 @@
     "telegram:setup": "tsx src/cli/main.ts telegram:setup"
   },
   "dependencies": {
-    "@upstash/redis": "^1.39.0",
+    "@upstash/redis": "^1.41.1",
     "@workspaces/telegram-contracts": "workspace:*",
     "zod": "^4.6.7"
   },
