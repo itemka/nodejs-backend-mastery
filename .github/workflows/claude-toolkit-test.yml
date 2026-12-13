@@ -2,8 +2,9 @@
 name: Claude toolkit test (temporary)
 
 on:
-  push:
-    branches: [claude/step6-toolkit-test]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
 
 jobs:
   test:
