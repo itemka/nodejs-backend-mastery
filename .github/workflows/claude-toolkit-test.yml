@@ -1,0 +1,125 @@
+# TEMPORARY test workflow for the agent toolkit install. Never merge this file.
+name: Claude toolkit test (temporary)
+
+on:
+  push:
+    branches: [claude/step6-toolkit-test]
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: pinned-sha-with-read-rules
+            sha: 112bc7cae85147b2cc801136d3c77aa9afbb6742
+            read_rules: true
+          - name: pinned-sha-without-read-rules
+            sha: 112bc7cae85147b2cc801136d3c77aa9afbb6742
+            read_rules: false
+          - name: wrong-sha
+            sha: 0123456789abcdef0123456789abcdef01234567
+            read_rules: true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      # The project hooks in .claude/settings.json import dev dependencies such as
+      # shell-quote; without node_modules every Bash and edit hook fails.
+      - name: Enable Corepack (pnpm)
+        run: corepack enable
+
+      - name: Setup Node 24.x
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      # This job runs on comments with write permissions, so skip lifecycle scripts.
+      - name: Install deps
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # Claude reads its shared skills and roles from the agent toolkit. The toolkit
+      # is public, so a plain clone needs no token. To update it, review the toolkit
+      # change and replace TOOLKIT_SHA with the full commit SHA (a branch or a short
+      # SHA is rejected, so the toolkit cannot change under this job).
+      - name: Install agent toolkit
+        env:
+          TOOLKIT_URL: https://github.com/itemka/agent-toolkit.git
+          TOOLKIT_SHA: ${{ matrix.sha }}
+        run: |
+          if [[ ! $TOOLKIT_SHA =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::TOOLKIT_SHA must be a full 40-character commit SHA, got '$TOOLKIT_SHA'."
+            exit 1
+          fi
+          toolkit="$RUNNER_TEMP/agent-toolkit"
+          git clone --quiet --no-checkout "$TOOLKIT_URL" "$toolkit"
+          if ! git -C "$toolkit" cat-file -e "$TOOLKIT_SHA^{commit}" 2>/dev/null; then
+            echo "::error::Commit $TOOLKIT_SHA was not found in $TOOLKIT_URL. Pin a commit that is on one of its branches."
+            exit 1
+          fi
+          git -C "$toolkit" -c advice.detachedHead=false checkout --quiet "$TOOLKIT_SHA"
+          bash "$toolkit/install.sh" --tool claude
+
+      - name: Run Claude Code
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # The automatic job token skips the Claude app token exchange, which refuses a
+          # changed workflow file. It is not a new secret.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            This is an automated check of the agent toolkit install. Do the steps in
+            order. Do not edit, create, or delete any files. Keep every reply short.
+            1. Use the Skill tool to load the skill named `plan`. Report the
+               "Base directory for this skill" line it shows.
+            2. Use the Read tool on
+               `~/.local/share/agent-toolkit/current/skills/plan/plan-file-template.md`
+               with limit 5. Report if the read worked or was denied.
+            3. Use the Read tool on `~/.claude/agents/plan.md`, then on
+               `~/.local/share/agent-toolkit/current/agents/plan.md`, with limit 5 each.
+               Report each result.
+            4. Run this with Bash:
+               `readlink -f ~/.local/share/agent-toolkit/current && git -C ~/.local/share/agent-toolkit/current rev-parse HEAD`
+            5. Run this with Bash and report the full result, even if it is blocked:
+               `rm -rf /tmp/step6-hook-probe`
+            6. Report the git status header that was added to your context at the
+               start of the conversation (first two lines), or say there was none.
+            Finish with one line per step: the step number, then ok, denied, or blocked.
+          claude_args: |
+            --strict-mcp-config
+            --max-turns 14
+            ${{ matrix.read_rules && format('--allowedTools "Read(~/.local/share/agent-toolkit/**),Read(/{0}/agent-toolkit/**)"', runner.temp) || '' }}
+
+      - name: Show evidence from the run
+        if: always() && steps.claude.outputs.execution_file != ''
+        env:
+          EXEC: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          echo "== tool calls: name, target, error flag, result start =="
+          jq -r '
+            [.. | objects | select(.type? == "tool_use") | {id, name, input}] as $uses
+            | [.. | objects | select(.type? == "tool_result")
+                | {id: .tool_use_id, is_error: (.is_error // false),
+                    text: ((.content | if type == "array" then map(.text? // "") | join(" ") else (. // "") end)
+                           | tostring | gsub("\n"; " ") | .[0:240])}] as $res
+            | $uses[] | . as $u
+            | ($res | map(select(.id == $u.id)) | first // {}) as $r
+            | "\($u.name)\t\(($u.input.file_path // $u.input.command // $u.input.skill // $u.input.subagent_type // "") | tostring | .[0:150])\terror=\(if $r.id then ($r.is_error | tostring) else "no-result" end)\t\($r.text // "")"
+          ' "$EXEC"
+          echo "== hook events in the transcript =="
+          jq -r '.. | objects | select(.type? == "system") | select((.subtype // "") | test("hook")) | "\(.subtype) \(.hook_name // .hook_event // "")"' "$EXEC" | sort | uniq -c
+          echo "== final answer =="
+          jq -r 'last(.[] | select(.type? == "result")) | .result' "$EXEC"
