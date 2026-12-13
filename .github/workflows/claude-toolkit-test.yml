@@ -13,15 +13,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: pinned-sha-with-read-rules
+          - name: acceptedits-with-read-rules
             sha: 112bc7cae85147b2cc801136d3c77aa9afbb6742
             read_rules: true
-          - name: pinned-sha-without-read-rules
+            mode: acceptEdits
+          - name: acceptedits-without-read-rules
             sha: 112bc7cae85147b2cc801136d3c77aa9afbb6742
             read_rules: false
-          - name: wrong-sha
-            sha: 0123456789abcdef0123456789abcdef01234567
-            read_rules: true
+            mode: acceptEdits
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -93,15 +92,16 @@ jobs:
                `~/.local/share/agent-toolkit/current/agents/plan.md`, with limit 5 each.
                Report each result.
             4. Run this with Bash:
-               `readlink -f ~/.local/share/agent-toolkit/current && git -C ~/.local/share/agent-toolkit/current rev-parse HEAD`
+               `readlink -f ~/.local/share/agent-toolkit/current ~/.claude/skills/plan ~/.claude/agents/plan.md && git -C ~/.local/share/agent-toolkit/current rev-parse HEAD`
             5. Run this with Bash and report the full result, even if it is blocked:
-               `rm -rf /tmp/step6-hook-probe`
+               `git reset --hard HEAD`
             6. Report the git status header that was added to your context at the
                start of the conversation (first two lines), or say there was none.
             Finish with one line per step: the step number, then ok, denied, or blocked.
           claude_args: |
             --strict-mcp-config
             --max-turns 14
+            ${{ format('--permission-mode {0}', matrix.mode) }}
             ${{ matrix.read_rules && format('--allowedTools "Read(~/.local/share/agent-toolkit/**),Read(/{0}/agent-toolkit/**)"', runner.temp) || '' }}
 
       - name: Show evidence from the run
@@ -120,6 +120,8 @@ jobs:
             | ($res | map(select(.id == $u.id)) | first // {}) as $r
             | "\($u.name)\t\(($u.input.file_path // $u.input.command // $u.input.skill // $u.input.subagent_type // "") | tostring | .[0:150])\terror=\(if $r.id then ($r.is_error | tostring) else "no-result" end)\t\($r.text // "")"
           ' "$EXEC"
+          echo "== skill base directory lines in the transcript =="
+          jq -r '.. | strings | select(test("Base directory for this skill:")) | split("\n") | map(select(test("Base directory for this skill:"))) | .[0]' "$EXEC" | sort | uniq -c
           echo "== hook events in the transcript =="
           jq -r '.. | objects | select(.type? == "system") | select((.subtype // "") | test("hook")) | "\(.subtype) \(.hook_name // .hook_event // "")"' "$EXEC" | sort | uniq -c
           echo "== final answer =="
