@@ -88,7 +88,9 @@ jobs:
           # project .mcp.json. The action enables every project server, but this job never
           # allows their tools, so they would only download and start browsers for nothing.
           # The two Read rules let Claude read the toolkit files that its skills and roles
-          # point to: the installed path is a link, so the real path needs a rule too.
+          # point to: the installed path is a link, so the real path needs a rule too. Auto
+          # mode reads them without a rule, but acceptEdits (the fallback when auto mode is
+          # unavailable) denies every read outside the workspace.
           claude_args: |
             --strict-mcp-config
             --allowedTools "Read(~/.local/share/agent-toolkit/**),Read(/${{ runner.temp }}/agent-toolkit/**)"
