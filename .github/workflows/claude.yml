@@ -46,6 +46,28 @@ jobs:
       - name: Install deps
         run: pnpm install --frozen-lockfile --ignore-scripts
 
+      # Claude reads its shared skills and roles from the agent toolkit. The toolkit
+      # is public, so a plain clone needs no token. To update it, review the toolkit
+      # change and replace TOOLKIT_SHA with the full commit SHA (a branch or a short
+      # SHA is rejected, so the toolkit cannot change under this job).
+      - name: Install agent toolkit
+        env:
+          TOOLKIT_URL: https://github.com/itemka/agent-toolkit.git
+          TOOLKIT_SHA: 112bc7cae85147b2cc801136d3c77aa9afbb6742
+        run: |
+          if [[ ! $TOOLKIT_SHA =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::TOOLKIT_SHA must be a full 40-character commit SHA, got '$TOOLKIT_SHA'."
+            exit 1
+          fi
+          toolkit="$RUNNER_TEMP/agent-toolkit"
+          git clone --quiet --no-checkout "$TOOLKIT_URL" "$toolkit"
+          if ! git -C "$toolkit" cat-file -e "$TOOLKIT_SHA^{commit}" 2>/dev/null; then
+            echo "::error::Commit $TOOLKIT_SHA was not found in $TOOLKIT_URL. Pin a commit that is on one of its branches."
+            exit 1
+          fi
+          git -C "$toolkit" -c advice.detachedHead=false checkout --quiet "$TOOLKIT_SHA"
+          bash "$toolkit/install.sh" --tool claude
+
       - name: Run Claude Code
         id: claude
         uses: anthropics/claude-code-action@v1
@@ -65,4 +87,8 @@ jobs:
           # --strict-mcp-config keeps the action's own --mcp-config servers and skips the
           # project .mcp.json. The action enables every project server, but this job never
           # allows their tools, so they would only download and start browsers for nothing.
-          claude_args: "--strict-mcp-config"
+          # The two Read rules let Claude read the toolkit files that its skills and roles
+          # point to: the installed path is a link, so the real path needs a rule too.
+          claude_args: |
+            --strict-mcp-config
+            --allowedTools "Read(~/.local/share/agent-toolkit/**),Read(/${{ runner.temp }}/agent-toolkit/**)"
