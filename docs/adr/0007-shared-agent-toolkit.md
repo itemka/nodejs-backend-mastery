@@ -49,8 +49,7 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
 - **Cloud route: not adopted.** Claude cloud sessions, including the phone app, load the clone's
   `.claude/` files and the skills enabled on the claude.ai account, not `~/.claude/`. After this
   change they get this repository's rules, hooks, and project skill, but no toolkit skills or
-  roles. Uploading the toolkit skills to the account is an optional later step (Step 9 of the
-  extraction plan).
+  roles. Uploading the toolkit skills to the account is an optional later step.
 
 ## Consequences
 
@@ -62,7 +61,7 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
   route is adopted. Accepted on 2026-12-14.
 - With the toolkit installed, a Claude session loads two copies of `project.md` and
   `change-discipline.md`: the toolkit's through the user-level `CLAUDE.md`, and this repository's
-  through `AGENTS.md`. They are the same today and may drift after the toolkit's own cleanup.
+  through `AGENTS.md`. They match today, except for the plan-skill link in `project.md`, and may drift after the toolkit's own cleanup.
   Accepted.
 - The moved files still carry some wording and links from this repository. The toolkit's own
   audit removes them; this repository does not edit them.
