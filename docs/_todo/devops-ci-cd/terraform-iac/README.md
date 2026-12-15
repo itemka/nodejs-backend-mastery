@@ -13,7 +13,7 @@
 
 - [ ] Pick CDK for shop-feature-fastify; stand up the stack described in [../../cloud-services/aws/](../../cloud-services/aws/).
 - [ ] Wire CDK deploy into GitHub Actions using OIDC.
-- [ ] Before the first stack lands, decide where the IaC review gate lives — a section here or a checklist in `.agents/checklists/` — and record the choice.
+- [ ] Before the first stack lands, decide where the IaC review gate lives — a section here or a checklist in agent-toolkit's `checklists/` — and record the choice.
 - [ ] Document the environment strategy (dev / staging / prod account isolation).
 
 ## Concepts to know

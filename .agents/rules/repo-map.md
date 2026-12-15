@@ -17,7 +17,7 @@ Project-specific orientation for AI agents. Keep this file easy to edit when cop
 - Architecture decision records live under `docs/adr/`. Read
   `docs/adr/README.md` before recording a decision; it owns the numbering,
   required sections, and status lifecycle.
-- Shared AI-agent material lives under `.agents/*`. Tool-specific adapters live under `.claude/`, `.codex/`, `.cursor/`, or `.github/` and should stay thin (see [.agents/README.md](../README.md) for design rules).
+- Project AI-agent material lives under `.agents/*`; shared skills, role specs, and checklists come from agent-toolkit ([ADR-0007](../../docs/adr/0007-shared-agent-toolkit.md)). Tool-specific adapters live under `.claude/`, `.codex/`, `.cursor/`, or `.github/` and should stay thin (see [.agents/README.md](../README.md) for design rules).
 
 ## Context Loading Policy
 

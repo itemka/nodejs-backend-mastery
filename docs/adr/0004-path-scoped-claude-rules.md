@@ -23,7 +23,7 @@ It matters
 only while editing [`.github/workflows/`](../../.github/workflows/); an always-on rule would
 charge every session for it, and a skill would never be reached by someone editing YAML. (The
 other homeless item from the same review, synchronous versus batch Anthropic API processing, went
-to [improve-token-usage](../../.agents/skills/improve-token-usage/SKILL.md) § _Processing Mode_,
+to [improve-token-usage](https://github.com/itemka/agent-toolkit/blob/main/skills/improve-token-usage/SKILL.md) § _Processing Mode_,
 which [ADR-0003](./0003-ai-agent-surface-promotion-bar.md) already names as the home for cost and
 model routing.)
 

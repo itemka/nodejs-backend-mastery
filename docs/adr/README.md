@@ -13,6 +13,7 @@ choices. Keep each ADR short, evidence-based, and linked from this index.
 | 0004   | [Path-scoped Claude rules (pilot)](./0004-path-scoped-claude-rules.md)         | Proposed | 2026-09-17 |
 | 0005   | [Notion backup serverless runtime](./0005-notion-backup-serverless-runtime.md) | Accepted | 2026-10-01 |
 | 0006   | [Notion backup phone access](./0006-notion-backup-phone-access.md)             | Accepted | 2026-11-03 |
+| 0007   | [Shared agent toolkit](./0007-shared-agent-toolkit.md)                         | Proposed | 2026-12-14 |
 
 ## When An ADR Is Required
 
