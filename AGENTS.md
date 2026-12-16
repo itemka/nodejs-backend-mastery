@@ -4,7 +4,7 @@ Project AI-agent material for Codex, Claude Code, and Cursor lives in [.agents/]
 
 Before working in this repo:
 
-- Expect the toolkit's `kit-*` skills and roles and its always-on rules (its `AGENTS.md`) in every session. If they are missing, tell the user once and ask them to install agent-toolkit before non-trivial work. Claude cloud sessions do not load the toolkit (see [ADR-0007](docs/adr/0007-shared-agent-toolkit.md)); there, say so once and follow this repo's rules.
+- Use the toolkit's `kit-*` skills and roles and its always-on rules (its `AGENTS.md`) first. If they are not loaded, for example in a Claude cloud session (see [ADR-0007](docs/adr/0007-shared-agent-toolkit.md)), use what this repo has and go on. Do not ask the user to install agent-toolkit.
 - Read the index in [.agents/README.md](.agents/README.md).
 - Follow [.agents/rules/project.md](.agents/rules/project.md).
 - Use [.agents/rules/repo-map.md](.agents/rules/repo-map.md) for repo orientation.
