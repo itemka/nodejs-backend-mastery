@@ -24,10 +24,10 @@ boundary and its trade-offs are recorded in
 [ADR-0007](../docs/adr/0007-shared-agent-toolkit.md).
 
 Progress and handoff state for work in flight belongs in the file-backed plan
-(see the toolkit's `plan` skill § _Plan Artifact Policy_), not in a separate
+(see the toolkit's `kit-plan` skill § _Plan Artifact Policy_), not in a separate
 session-tracking file. Which artifact a given task needs — in-session notes, a
 handoff summary, or that plan file — is decided by the toolkit's
-`coding-discipline` skill § _Working Notes_.
+`kit-coding-discipline` skill § _Working Notes_.
 
 ## What Does Not Belong Here
 
@@ -48,14 +48,14 @@ handoff summary, or that plan file — is decided by the toolkit's
 - [hooks/](./hooks/) — Portable Node.js hook scripts invoked by AI tool
   lifecycle events (PostToolUse format/lint, Stop typecheck, etc.). Wired up
   by `.claude/settings.json` and `.codex/hooks.json`. Design guidance lives
-  in the toolkit's `designing-hooks` skill; operational details live in
+  in the toolkit's `kit-designing-hooks` skill; operational details live in
   [hooks/README.md](./hooks/README.md).
 
 Claude-native path-scoped rules live in `.claude/rules/` and are a time-boxed pilot governed by
 [ADR-0004](../docs/adr/0004-path-scoped-claude-rules.md): each file declares `paths` globs, holds
 Claude Code product behavior only, and carries nothing another tool must also know.
 
-The [grill-me](https://github.com/itemka/agent-toolkit/blob/main/skills/grill-me/SKILL.md) skill is a permanent, one-time exception to
+The [kit-grill-me](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-grill-me/SKILL.md) skill is a permanent, one-time exception to
 [ADR-0003](../docs/adr/0003-ai-agent-surface-promotion-bar.md)'s repetition requirement, approved
 by the repository owner on **2026-10-20**: it was added before the usual 2–3 prompted runs. The
 exception does not change the ADR's bar for other surfaces.
@@ -77,9 +77,9 @@ Claude Code an installed skill wins over a project skill with the same name and
 a project subagent hides the installed one, and Codex lists both skills.
 
 Which surface a new instruction belongs on — always-on rule, path-scoped rule,
-skill, or hook — is decided by the toolkit's `maintain-agent-docs` skill
+skill, or hook — is decided by the toolkit's `kit-maintain-agent-docs` skill
 § _Instruction Surface Selection_. Hook and MCP guidance lives in the toolkit's
-`designing-hooks` and `configuring-mcp` skills.
+`kit-designing-hooks` and `kit-configuring-mcp` skills.
 
 ## Tool Adapter Map
 
@@ -89,7 +89,7 @@ skill, or hook — is decided by the toolkit's `maintain-agent-docs` skill
 - **Claude Code** — `CLAUDE.md` imports `AGENTS.md`; the thin skill adapter lives under
   `.claude/skills/<name>/SKILL.md`; path-scoped rules live under
   `.claude/rules/*.md` (pilot, see [ADR-0004](../docs/adr/0004-path-scoped-claude-rules.md)).
-  Toolkit skills and `repo-*` subagents are installed for the user, not here.
+  Toolkit skills and `kit-*` subagents are installed for the user, not here.
 - **GitHub Copilot** — `AGENTS.md` is supported as repo instructions; Copilot-
   specific prompts and agents belong under `.github/`.
 - **Cursor** — `AGENTS.md` is supported as plain instructions; scoped rules,
@@ -103,6 +103,10 @@ skill bodies into adapter files.
 - Install it once per machine: clone agent-toolkit and run its `install.sh`.
   Its skills and roles then load in every folder; its README says how its
   always-on rules join an existing user-level `CLAUDE.md` or `AGENTS.md`.
+- After a toolkit change, run `git pull` and rerun `./install.sh` in the toolkit folder with the
+  same `--tool` option you used the first time. A renamed skill or role needs it. Its README has
+  the steps
+  ([Update or remove](https://github.com/itemka/agent-toolkit/blob/main/README.md#update-or-remove)).
 - The `@claude` workflow installs the toolkit at a pinned commit. To update it,
   change `TOOLKIT_SHA` in [claude.yml](../.github/workflows/claude.yml).
 - Claude cloud sessions, including the phone app, do not load the toolkit. They
@@ -127,7 +131,7 @@ locations and behavior:
 
 When refreshing AI-agent guidance, also scan official changelogs, release
 notes, and dated best-practice pages. The recency-window rule and structural
-review for that refresh are owned by the toolkit's `maintain-agent-docs` skill;
+review for that refresh are owned by the toolkit's `kit-maintain-agent-docs` skill;
 do not duplicate them elsewhere.
 
 ### Secondary Skill-Guidance Sources
