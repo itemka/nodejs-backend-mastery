@@ -103,8 +103,9 @@ skill bodies into adapter files.
 - Install it once per machine: clone agent-toolkit and run its `install.sh`.
   Its skills and roles then load in every folder; its README says how its
   always-on rules join an existing user-level `CLAUDE.md` or `AGENTS.md`.
-- After a toolkit change, run `git pull` and `./install.sh` in the toolkit folder. A renamed skill
-  or role needs it. Its README has the steps
+- After a toolkit change, run `git pull` and rerun `./install.sh` in the toolkit folder with the
+  same `--tool` option you used the first time. A renamed skill or role needs it. Its README has
+  the steps
   ([Update or remove](https://github.com/itemka/agent-toolkit/blob/main/README.md#update-or-remove)).
 - The `@claude` workflow installs the toolkit at a pinned commit. To update it,
   change `TOOLKIT_SHA` in [claude.yml](../.github/workflows/claude.yml).
