@@ -13,11 +13,11 @@ Project rules, repo layout, and change discipline are imported from `AGENTS.md` 
 - Commands and checks: [.agents/rules/repo-map.md](.agents/rules/repo-map.md) § _Commands And Checks_.
 - Workspace layout (apps, AI engineering examples, shared packages): same file, § _Apps_, _AI Engineering_, _Packages_.
 - Context-loading policy (what to load eagerly vs. on demand): same file, § _Context Loading Policy_.
-- Progress and handoff state for work in flight lives in the file-backed plan: the toolkit's `plan` skill § _Plan Artifact Policy_.
+- Progress and handoff state for work in flight lives in the file-backed plan: the toolkit's `kit-plan` skill § _Plan Artifact Policy_.
 
 ### Shared toolkit
 
-Shared skills (such as `plan`, `code-review`, and `commit-preparation`) and the `repo-*` subagents come from [agent-toolkit](https://github.com/itemka/agent-toolkit), installed for the user. This repo keeps no copies. Do not add a project skill or subagent with a toolkit name: an installed skill wins over a project skill, and a project subagent hides the installed one. Claude cloud sessions do not load the toolkit; see [ADR-0007](docs/adr/0007-shared-agent-toolkit.md).
+Shared skills (such as `kit-plan`, `kit-code-review`, and `kit-commit-preparation`) and the `kit-*` subagents come from [agent-toolkit](https://github.com/itemka/agent-toolkit), installed for the user. This repo keeps no copies. Do not add a project skill or subagent with a toolkit name: an installed skill wins over a project skill, and a project subagent hides the installed one. Claude cloud sessions do not load the toolkit; see [ADR-0007](docs/adr/0007-shared-agent-toolkit.md).
 
 ### Claude-specific adapters (thin pointers into `.agents/`)
 
@@ -36,10 +36,10 @@ When editing the project skill or rules, follow the design rule in [.agents/READ
 - `UserPromptSubmit` → `inject-git-context.mjs` → injects a small git-status header.
 - `Stop` → `stop-checks.mjs` → scoped typecheck on changed workspaces, then scoped tests.
 
-Hook map and smoke-test snippets: [.agents/hooks/README.md](.agents/hooks/README.md). Design guidance: the toolkit's `designing-hooks` skill.
+Hook map and smoke-test snippets: [.agents/hooks/README.md](.agents/hooks/README.md). Design guidance: the toolkit's `kit-designing-hooks` skill.
 
 ### MCP
 
-Project MCP config is in `.mcp.json`, which is tracked and contains no credentials. `pnpm run sync-mcp` generates the tracked `.codex/config.toml`; `pnpm run check:mcp` fails on stale output in CI and before a commit. Credential values live in the untracked `.mcp.env`; GitHub MCP loads them at server startup, while other clients can use `pnpm mcp:run <command>`. Configuration guidance: the toolkit's `configuring-mcp` skill.
+Project MCP config is in `.mcp.json`, which is tracked and contains no credentials. `pnpm run sync-mcp` generates the tracked `.codex/config.toml`; `pnpm run check:mcp` fails on stale output in CI and before a commit. Credential values live in the untracked `.mcp.env`; GitHub MCP loads them at server startup, while other clients can use `pnpm mcp:run <command>`. Configuration guidance: the toolkit's `kit-configuring-mcp` skill.
 
 Approved servers and access postures are documented in [docs/mcp-servers.md](docs/mcp-servers.md).

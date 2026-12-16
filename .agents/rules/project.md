@@ -20,4 +20,4 @@ Always-on rules for AI agents working in this repository.
 
 For AI-agent docs design rules (skills are canonical, adapters are thin, role specs link from skills), see [.agents/README.md](../README.md).
 
-Progress and handoff state for work in flight lives in the file-backed plan itself — see the toolkit's [`plan` skill](https://github.com/itemka/agent-toolkit/blob/main/skills/plan/SKILL.md) § _Plan Artifact Policy_ and _Executing a Plan_ (`Status`, `Current step`) — not in a separate session file.
+Progress and handoff state for work in flight lives in the file-backed plan itself — see the toolkit's [`kit-plan` skill](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-plan/SKILL.md) § _Plan Artifact Policy_ and _Executing a Plan_ (`Status`, `Current step`) — not in a separate session file.

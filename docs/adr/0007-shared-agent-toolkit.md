@@ -27,7 +27,7 @@ project skill with the same name, and a project subagent above a personal one
 ([skills](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name),
 [subagents](https://code.claude.com/docs/en/subagents#choose-the-subagent-scope)); Codex lists
 both skills. On the laptop, the toolkit `plan` skill replaced the project copy, while the project
-`repo-plan` subagent hid the toolkit one.
+`repo-plan` subagent hid the toolkit one. The toolkit has since renamed both to `kit-plan`.
 
 ## Decision
 
@@ -41,7 +41,7 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
   unchanged.
 - **Names.** A project skill or subagent does not reuse a toolkit name.
 - **Rules.** `project.md` and `change-discipline.md` stay here unchanged, except that `project.md`
-  now names the toolkit's `plan` skill. A session without the toolkit still gets them.
+  now names the toolkit's `kit-plan` skill. A session without the toolkit still gets them.
 - **CI.** [claude.yml](../../.github/workflows/claude.yml) clones agent-toolkit at a pinned full
   commit SHA into the runner's temp folder and runs `install.sh --tool claude` before Claude
   starts ([PR 91](https://github.com/itemka/nodejs-backend-mastery/pull/91)). To update it,
