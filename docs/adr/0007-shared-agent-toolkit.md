@@ -27,7 +27,7 @@ project skill with the same name, and a project subagent above a personal one
 ([skills](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name),
 [subagents](https://code.claude.com/docs/en/subagents#choose-the-subagent-scope)); Codex lists
 both skills. On the laptop, the toolkit `plan` skill replaced the project copy, while the project
-`repo-plan` subagent hid the toolkit one. The toolkit has since renamed both to `kit-plan`.
+`repo-plan` subagent hid the toolkit one. The toolkit has since renamed its `plan` skill and `repo-plan` subagent to `kit-plan`.
 
 ## Decision
 
