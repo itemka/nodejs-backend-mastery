@@ -124,6 +124,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24.x
+          check-latest: true
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - name: Install deps
@@ -176,6 +177,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24.x
+          check-latest: true
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - name: Install deps
@@ -206,6 +208,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24.x
+          check-latest: true
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - name: Install deps

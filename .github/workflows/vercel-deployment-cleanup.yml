@@ -41,6 +41,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.x
+          check-latest: true
       - name: Retain the ten newest main builds and protect production
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_CLEANUP_TOKEN }}
