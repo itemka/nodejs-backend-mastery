@@ -1,10 +1,14 @@
 // Check the docs against one snapshot of agent-toolkit's main branch.
 // The @claude workflow pins its installer independently.
-// 1. A link to a toolkit file or folder names main, its path exists at
-//    that commit, and its #anchor matches a heading in the file.
+// 1. A link to a toolkit file or folder has the form
+//    https://github.com/itemka/agent-toolkit/(blob|tree)/main/<path>, its
+//    path exists at that commit, and its #anchor matches a heading in the
+//    file. Other forms (http, www, raw, blame) are reported, because the
+//    check cannot verify them.
 // 2. Every kit- name is a skill or a role of the toolkit at that commit.
 // 3. A `§ _Heading_` that follows a toolkit link or kit- name in the same
-//    paragraph names a heading of that file.
+//    paragraph names a heading of that file. A local link or a code span
+//    such as `repo-map.md` in between ends that reference.
 // Only Markdown files that Git tracks are read, outside fenced code. Links
 // inside inline code are not links, but kit- names inside it still count.
 //
@@ -18,7 +22,13 @@ import { join } from 'node:path';
 
 import * as ui from '@workspaces/cli-output';
 
-import { blankInlineCode, headingSlug, headingSlugs, proseLines } from './lib/markdown.mjs';
+import {
+  blankInlineCode,
+  headingSlug,
+  headingSlugs,
+  inlineCodeSpans,
+  proseLines,
+} from './lib/markdown.mjs';
 import { gitEnvForOtherRepo } from './lib/repo.mjs';
 
 const WORKFLOW = '.github/workflows/claude.yml';
@@ -31,9 +41,16 @@ const DOC_PATHS = ['AGENTS.md', 'CLAUDE.md', 'README.md', '.agents', '.claude', 
 const isInScope = (path) =>
   path.endsWith('.md') && !path.startsWith('docs/plan-') && !path.startsWith('.claude/worktrees/');
 
-const URL_PATTERN = /https:\/\/github\.com\/itemka\/agent-toolkit\/(?:blob|tree)\/[^\s)>"'`]+/g;
+// Any link to a toolkit file or folder, in each spelling GitHub serves.
+const URL_PATTERN =
+  /(?<![\w./-])(?:https?:\/\/)?(?:www\.)?(?:github\.com\/itemka\/agent-toolkit\/(?:blob|tree|raw|blame)\/|raw\.githubusercontent\.com\/itemka\/agent-toolkit\/)[^\s)>"'`]*/gi;
+// The one form the check can resolve.
+const CHECKED_URL_PATTERN = /^https:\/\/github\.com\/itemka\/agent-toolkit\/(?:blob|tree)\//;
+// Like GitHub's autolinks, a bare URL does not take the punctuation after it.
+const TRAILING_PUNCTUATION_PATTERN = /[.,:;!?*_~]+$/;
 const LINK_PATTERN = /\]\(\s*<?[^)\s>]+>?(?:\s+"[^"]*")?\s*\)/g;
 const NAME_PATTERN = /(?<![\w-])kit-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])/g;
+const HAS_NAME_PATTERN = new RegExp(NAME_PATTERN.source);
 const QUALIFIER_AFTER = /^`?\s+(skill|role|subagent)\b/i;
 const QUALIFIER_BEFORE = /\b(skill|role|subagent)\s+`?$/i;
 const LIST_ITEM_PATTERN = /^\s*(?:[-+*]|\d{1,9}[.)])\s+/;
@@ -174,12 +191,17 @@ const checkFile = (path, toolkit, problems) => {
     const urlSpans = [];
 
     for (const match of prose.matchAll(URL_PATTERN)) {
-      const [url] = match;
+      const url = match[0].replace(TRAILING_PUNCTUATION_PATTERN, '');
+      const end = match.index + url.length;
+      urlSpans.push([match.index, end]);
+      if (!CHECKED_URL_PATTERN.test(url)) {
+        problems.form.push(`${at(match.index)} -> ${url}`);
+        references.push({ end, file: null });
+        continue;
+      }
       const { pathname, hash } = new URL(url);
       const [kind, ref, ...parts] = pathname.split('/').slice(3);
       const anchor = decodeComponent(hash.slice(1));
-      const end = match.index + url.length;
-      urlSpans.push([match.index, end]);
       const filePath = decodeComponent(parts.join('/')).replace(/\/+$/, '');
       references.push({ end, file: kind === 'blob' && filePath.endsWith('.md') ? filePath : null });
       if (ref !== TOOLKIT_BRANCH) problems.ref.push(`${at(match.index)} -> ${url} (uses ${ref})`);
@@ -197,6 +219,11 @@ const checkFile = (path, toolkit, problems) => {
       if (!urlSpans.some(([start, stop]) => start >= match.index && stop <= end))
         references.push({ end, file: null });
     }
+
+    // A code span without a kit- name, such as `repo-map.md`, names something
+    // outside the toolkit.
+    for (const span of inlineCodeSpans(paragraph.text))
+      if (!HAS_NAME_PATTERN.test(span.text)) references.push({ end: span.end, file: null });
 
     for (const match of paragraph.text.matchAll(NAME_PATTERN)) {
       const end = match.index + match[0].length;
@@ -229,7 +256,7 @@ const main = () => {
     .split('\0')
     .filter((path) => isInScope(path) && existsSync(path));
   const opened = openToolkit();
-  const problems = { ref: [], path: [], anchor: [], name: [], section: [] };
+  const problems = { form: [], ref: [], path: [], anchor: [], name: [], section: [] };
   try {
     const toolkit = toolkitReader(opened);
     for (const path of docs) checkFile(path, toolkit, problems);
@@ -239,6 +266,10 @@ const main = () => {
 
   const revision = `${TOOLKIT_BRANCH} (${opened.sha.slice(0, 7)})`;
   const failures = [
+    {
+      label: `toolkit links in a form the check cannot verify (use https://github.com/itemka/agent-toolkit/blob/${TOOLKIT_BRANCH}/… or /tree/${TOOLKIT_BRANCH}/…):`,
+      items: problems.form,
+    },
     { label: `toolkit links that do not use ${TOOLKIT_BRANCH}:`, items: problems.ref },
     { label: 'toolkit links to a missing path:', items: problems.path },
     { label: 'toolkit links to a heading the file does not have:', items: problems.anchor },
