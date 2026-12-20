@@ -110,8 +110,8 @@ skill bodies into adapter files.
 - The `@claude` workflow installs a reviewed commit. To update it, change only
   `TOOLKIT_SHA` in [claude.yml](../.github/workflows/claude.yml).
 - Claude cloud sessions, including the phone app, do not load the toolkit. They
-  get this repository's repo map, hooks, and project skill only, without the
-  toolkit's always-on rules.
+  get this repository's repo map, hooks, project skill, and path-scoped rule
+  only, without the toolkit's always-on rules.
 - A fresh clone validates without the toolkit: `pnpm run validate:all` does not
   read it.
 

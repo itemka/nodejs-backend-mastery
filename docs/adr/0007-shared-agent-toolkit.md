@@ -53,9 +53,9 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
   review the toolkit change and replace only `TOOLKIT_SHA`.
 - **Cloud route: not adopted.** Claude cloud sessions, including the phone app, load the clone's
   `.claude/` files and the skills enabled on the claude.ai account, not `~/.claude/`. After this
-  change they get this repository's rules, hooks, and project skill, but no toolkit skills or
-  roles. Uploading the toolkit skills to the account was an optional later step; the owner dropped
-  it on 2026-12-18.
+  change they get this repository's repo map, hooks, project skill, and path-scoped rule, but no
+  toolkit skills, roles, or always-on rules. Uploading the toolkit skills to the account was an
+  optional later step; the owner dropped it on 2026-12-18.
 
 ## Consequences
 
@@ -66,8 +66,9 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
 - Cloud and phone sessions on this repository lose the moved skills and roles until the cloud
   route is adopted. Accepted on 2026-12-14.
 - Sessions without the toolkit (Claude cloud and phone sessions, Cursor, Copilot) get no generic
-  always-on rules from this repository, only `repo-map.md`, the hooks, and the checks. Accepted on
-  2026-12-20, so that sessions with the toolkit do not read the same rules twice.
+  always-on rules from this repository, only `repo-map.md` and the CI checks. Claude cloud sessions
+  also get the hooks, the project skill, and the path-scoped rule. Accepted on 2026-12-20, so that
+  sessions with the toolkit do not read the same rules twice.
 - The moved files carried some wording and links from this repository. The toolkit's audits
   removed them by 2026-12-20; this repository did not edit them.
 - Documentation links follow the latest toolkit changes without edits when the installer pin
