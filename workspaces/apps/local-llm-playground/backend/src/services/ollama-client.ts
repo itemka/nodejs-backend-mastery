@@ -1,3 +1,5 @@
+import { TextDecoder } from 'node:util';
+
 import { AppError } from '../lib/app-error.js';
 import { extractSseEvents, parseOpenAiStreamEvent } from '../lib/openai-sse.js';
 

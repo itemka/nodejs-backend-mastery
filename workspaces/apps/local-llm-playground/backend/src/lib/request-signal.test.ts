@@ -3,18 +3,21 @@ import { describe, expect, it } from 'vitest';
 
 import { createRequestSignal } from './request-signal.js';
 
+// @types/node 24 does not declare a global EventListener type.
+type Listener = (event: Event) => void;
+
 class MockTarget extends EventTarget {
   public emit(type: string): boolean {
     return this.dispatchEvent(new Event(type));
   }
 
-  public off(type: string, listener: EventListener): this {
+  public off(type: string, listener: Listener): this {
     this.removeEventListener(type, listener);
 
     return this;
   }
 
-  public on(type: string, listener: EventListener): this {
+  public on(type: string, listener: Listener): this {
     this.addEventListener(type, listener);
 
     return this;
