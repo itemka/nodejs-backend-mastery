@@ -3,13 +3,15 @@ packages:
   - workspaces/ai-engineering/*
   - workspaces/packages/*
 
+# No dependency needs its install script. Skip install telemetry, binary downloads
+# and the CLI welcome message. The @google/genai script is a no-op, and the
+# protobufjs script only prints a version warning.
 allowBuilds:
-  "@google/genai": true
-  # Skip install telemetry, binary downloads and the CLI welcome message.
+  "@google/genai": false
   "@scarf/scarf": false
   esbuild: false
   llm-checker: false
-  protobufjs: true
+  protobufjs: false
 
 overrides:
   fast-uri: ^3.1.2

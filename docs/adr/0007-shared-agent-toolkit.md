@@ -103,6 +103,7 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
 - `TOOLKIT_SHA` in `claude.yml` must be a full 40-character SHA; the workflow stops before Claude
   runs if it is not.
 - `pnpm run check:toolkit-refs` fetches agent-toolkit's `main` once per CI run. It requires
-  toolkit file and folder links to use `main` and checks paths, anchors, `§` sections, and
-  `kit-` names against the fetched commit. The network step stays outside `validate:all`.
+  toolkit file and folder links to use the `https://github.com/itemka/agent-toolkit/blob/main/`
+  or `/tree/main/` form and checks paths, anchors, `§` sections, and `kit-` names against the
+  fetched commit. The network step stays outside `validate:all`.
 - Revisit the cloud route when phone or cloud work on this repository needs the shared skills.

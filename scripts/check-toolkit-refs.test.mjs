@@ -173,6 +173,57 @@ describe('check-toolkit-refs', () => {
     assert.doesNotMatch(result.stderr, /#update-or-remove/);
   });
 
+  it('leaves the punctuation after a bare URL out of the path', () => {
+    const result = run({
+      'README.md': [
+        `See ${BASE}/blob/main/README.md. Read ${BASE}/blob/main/skills/kit-plan/SKILL.md#plan-artifact-policy, then`,
+        `${BASE}/tree/main/skills: or ${BASE}/blob/main/GONE.md?`,
+        '',
+        `[link](${BASE}/blob/main/README.md.) and <${BASE}/blob/main/README.md.>`,
+        '',
+        `[ref]: ${BASE}/blob/main/README.md.`,
+        '',
+        `In emphasis: _${BASE}/blob/main/README.md_ and _${BASE}/blob/main/GONE.md_`,
+        '',
+      ].join('\n'),
+    });
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /README\.md:2 -> .*\/blob\/main\/GONE\.md$/m);
+    assert.doesNotMatch(result.stderr, /README\.md:1 |\/skills:/);
+    // A link destination keeps the punctuation, so README.md. is a missing path.
+    assert.equal(result.stderr.match(/README\.md:4 -> .*\/README\.md\.$/gm)?.length, 2);
+    assert.match(result.stderr, /README\.md:6 -> .*\/README\.md\.$/m);
+    // A URL in _emphasis_ is checked, without the closing underscore.
+    assert.equal(result.stderr.match(/README\.md:8 -> /g)?.length, 1);
+    assert.match(result.stderr, /README\.md:8 -> .*\/blob\/main\/GONE\.md$/m);
+  });
+
+  it('reports toolkit links in a form the check cannot verify', () => {
+    const result = run({
+      'docs/guide.md': [
+        '[a](http://github.com/itemka/agent-toolkit/blob/main/README.md)',
+        '[b](https://www.github.com/itemka/agent-toolkit/blob/main/README.md)',
+        `[c](${BASE}/raw/main/README.md) and [d](${BASE}/blame/main/README.md)`,
+        '<https://raw.githubusercontent.com/itemka/agent-toolkit/main/README.md>',
+        '[e](https://github.com/Itemka/agent-toolkit/blob/main/README.md)',
+        `[repo](${BASE}), [clone](${BASE}.git), and [PR 14](${BASE}/pull/14)`,
+        '_www.github.com/itemka/agent-toolkit/blob/main/README.md_',
+        '',
+      ].join('\n'),
+    });
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /in a form the check cannot verify/);
+    for (const line of [1, 2, 3, 4, 5, 7])
+      assert.match(result.stderr, new RegExp(String.raw`guide\.md:${line} -> `));
+    assert.match(
+      result.stderr,
+      /guide\.md:3 -> .*\/raw\/main\/README\.md\n.*guide\.md:3 -> .*\/blame\//,
+    );
+    assert.doesNotMatch(result.stderr, /guide\.md:6/);
+  });
+
   it('rejects an anchor that no heading creates, including one inside a code block', () => {
     const result = run({
       'docs/guide.md': [
@@ -259,6 +310,23 @@ describe('check-toolkit-refs', () => {
     assert.equal(result.status, 1);
     assert.match(result.stderr, /guide\.md:4 -> agents\/kit-debug\.md § Missing/);
     assert.doesNotMatch(result.stderr, /§ (Config And CI|Local|Boundaries)/);
+  });
+
+  it('ends a section reference at a code span that names a local file', () => {
+    const result = run({
+      'docs/guide.md': [
+        'Use the `kit-plan` skill. For the layout, see `repo-map.md` § _Apps_.',
+        '',
+        'The `kit-plan` skill, then [repo map](./repo-map.md) § _Local_.',
+        '',
+        'The `kit-plan` skill § _Missing_.',
+        '',
+      ].join('\n'),
+    });
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /guide\.md:5 -> skills\/kit-plan\/SKILL\.md § Missing/);
+    assert.doesNotMatch(result.stderr, /§ (Apps|Local)/);
   });
 
   it('ignores fenced code, links in inline code, untracked files, and docs/plan-* files', () => {

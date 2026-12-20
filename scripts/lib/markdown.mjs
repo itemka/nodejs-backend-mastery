@@ -31,6 +31,14 @@ export const proseLines = (markdown) => {
 export const blankInlineCode = (text) =>
   text.replaceAll(INLINE_CODE_PATTERN, (span) => ' '.repeat(span.length));
 
+// Each inline code span with its start and end offsets, backticks included.
+export const inlineCodeSpans = (text) =>
+  [...text.matchAll(INLINE_CODE_PATTERN)].map((match) => ({
+    end: match.index + match[0].length,
+    start: match.index,
+    text: match[0],
+  }));
+
 // Inline links and images outside fenced code blocks and inline code spans.
 export const listLinks = (markdown) => {
   const links = [];
