@@ -6,7 +6,7 @@ behavior in executable scripts and keep tool adapters thin.
 - Codex wiring: [../../.codex/hooks.json](../../.codex/hooks.json)
 - Claude wiring: [../../.claude/settings.json](../../.claude/settings.json)
 - Hook design guidance:
-  [../skills/kit-designing-hooks/SKILL.md](https://github.com/itemka/agent-toolkit/blob/856993ee5499a6b0ba7a154f8544483d20a52ae3/skills/kit-designing-hooks/SKILL.md)
+  [../skills/kit-designing-hooks/SKILL.md](https://github.com/itemka/agent-toolkit/blob/1c9190b50e51bf9dce514b191bedc4fcb5daf10c/skills/kit-designing-hooks/SKILL.md)
 
 ## Current Hooks
 
@@ -107,7 +107,7 @@ node --test .agents/hooks/test-changed-workspaces.test.mjs
 ```
 
 Run the broader changed-file validation explicitly when needed (see
-[../skills/kit-validate/SKILL.md](https://github.com/itemka/agent-toolkit/blob/856993ee5499a6b0ba7a154f8544483d20a52ae3/skills/kit-validate/SKILL.md)):
+[../skills/kit-validate/SKILL.md](https://github.com/itemka/agent-toolkit/blob/1c9190b50e51bf9dce514b191bedc4fcb5daf10c/skills/kit-validate/SKILL.md)):
 
 ```sh
 pnpm run validate:changed

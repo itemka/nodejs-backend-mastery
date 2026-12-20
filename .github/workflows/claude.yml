@@ -54,7 +54,7 @@ jobs:
       - name: Install agent toolkit
         env:
           TOOLKIT_URL: https://github.com/itemka/agent-toolkit.git
-          TOOLKIT_SHA: 856993ee5499a6b0ba7a154f8544483d20a52ae3
+          TOOLKIT_SHA: 1c9190b50e51bf9dce514b191bedc4fcb5daf10c
         run: |
           if [[ ! $TOOLKIT_SHA =~ ^[0-9a-f]{40}$ ]]; then
             echo "::error::TOOLKIT_SHA must be a full 40-character commit SHA, got '$TOOLKIT_SHA'."

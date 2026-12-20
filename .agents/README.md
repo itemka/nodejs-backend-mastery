@@ -55,7 +55,7 @@ Claude-native path-scoped rules live in `.claude/rules/` and are a time-boxed pi
 [ADR-0004](../docs/adr/0004-path-scoped-claude-rules.md): each file declares `paths` globs, holds
 Claude Code product behavior only, and carries nothing another tool must also know.
 
-The [kit-grill-me](https://github.com/itemka/agent-toolkit/blob/856993ee5499a6b0ba7a154f8544483d20a52ae3/skills/kit-grill-me/SKILL.md) skill is a permanent, one-time exception to
+The [kit-grill-me](https://github.com/itemka/agent-toolkit/blob/1c9190b50e51bf9dce514b191bedc4fcb5daf10c/skills/kit-grill-me/SKILL.md) skill is a permanent, one-time exception to
 [ADR-0003](../docs/adr/0003-ai-agent-surface-promotion-bar.md)'s repetition requirement, approved
 by the repository owner on **2026-10-20**: it was added before the usual 2–3 prompted runs. The
 exception does not change the ADR's bar for other surfaces.
@@ -106,7 +106,7 @@ skill bodies into adapter files.
 - After a toolkit change, run `git pull` and rerun `./install.sh` in the toolkit folder with the
   same `--tool` option you used the first time. A renamed skill or role needs it. Its README has
   the steps
-  ([Update or remove](https://github.com/itemka/agent-toolkit/blob/856993ee5499a6b0ba7a154f8544483d20a52ae3/README.md#update-or-remove)).
+  ([Update or remove](https://github.com/itemka/agent-toolkit/blob/1c9190b50e51bf9dce514b191bedc4fcb5daf10c/README.md#update-or-remove)).
 - The `@claude` workflow installs the toolkit at a pinned commit, and links to
   toolkit files use the same commit. To update it, change `TOOLKIT_SHA` in
   [claude.yml](../.github/workflows/claude.yml) and the commit in every toolkit
