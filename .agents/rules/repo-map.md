@@ -81,6 +81,10 @@ and path-scoped because raw output stays in the conversation transcript.
   `pnpm run validate:all` (adds `check:secrets`, `check:adapters`, `check:mcp`, and
   `build`).
   Use `pnpm run validate:changed` for the scoped, hook-driven path.
+- `pnpm run check:toolkit-refs` fetches agent-toolkit’s `main` branch once and checks links,
+  sections, and `kit-` names against that commit. CI runs it outside `validate:all`. To run
+  offline, set `AGENT_TOOLKIT_DIR` to a toolkit clone. The check reads its local `main`
+  branch, which may lag behind GitHub.
 - Codex sandbox note: `pnpm` is Corepack-backed here and may stall before
   failing when sandboxed network access prevents Corepack from verifying the
   pinned package manager. Prefer direct Node entry points for package scripts

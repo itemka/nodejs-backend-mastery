@@ -124,6 +124,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24.x
+          check-latest: true
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - name: Install deps
@@ -132,6 +133,9 @@ jobs:
         run: pnpm run check:secrets
       - name: Check agent adapters
         run: pnpm run check:adapters
+      # Fetches agent-toolkit's main branch from GitHub, so it stays out of validate:all.
+      - name: Check agent-toolkit links
+        run: pnpm run check:toolkit-refs
       - name: Check MCP config drift
         run: pnpm run check:mcp
       - name: Prettier (check)
@@ -173,6 +177,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24.x
+          check-latest: true
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - name: Install deps
@@ -203,6 +208,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24.x
+          check-latest: true
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - name: Install deps

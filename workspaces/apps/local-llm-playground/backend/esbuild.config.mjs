@@ -8,5 +8,5 @@ await build({
   packages: 'external',
   platform: 'node',
   sourcemap: true,
-  target: 'node22',
+  target: 'node24',
 });

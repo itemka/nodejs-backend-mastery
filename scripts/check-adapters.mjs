@@ -14,7 +14,8 @@
 // 5. Every relative Markdown link in the entry points, the agent docs, and
 //    docs/ must resolve to an existing file or folder, so a removed or moved
 //    file cannot leave a dangling link behind. URLs, mail links, and same-file
-//    anchors are not checked, and neither are links inside code.
+//    anchors are not checked, and neither are links inside code. Links to
+//    agent-toolkit are checked by check-toolkit-refs.mjs.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { glob } from 'node:fs/promises';
@@ -22,6 +23,8 @@ import { dirname, join } from 'node:path';
 
 import * as ui from '@workspaces/cli-output';
 import { parseDocument } from 'yaml';
+
+import { listLinks } from './lib/markdown.mjs';
 
 const MAX_LINES = 30;
 
@@ -45,9 +48,6 @@ const isOutsideLinkScope = (filePath) =>
 // Templates under docs/templates/ use `…` as a link target still to be filled in.
 const PLACEHOLDER_TARGETS = new Set(['…']);
 
-const FENCE_PATTERN = /^ {0,3}(`{3,}|~{3,})/;
-const INLINE_CODE_PATTERN = /(`+).+?\1/g;
-const LINK_PATTERN = /\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+"[^"]*")?\s*\)/g;
 const SCHEME_PATTERN = /^[a-z][a-z0-9+.-]*:/i;
 
 // Parse the same YAML surface the client reads; recognizing field names alone
@@ -100,28 +100,6 @@ const agentDiscoveryProblem = (filePath) => {
   if (scalarField(fields, 'description') === null)
     return 'missing `description` or non-string value — expected a non-empty string';
   return null;
-};
-
-// Inline links and images outside fenced code blocks and inline code spans.
-const listLinks = (markdown) => {
-  const links = [];
-  let fence = null;
-  for (const [index, line] of markdown.split(/\r?\n/).entries()) {
-    const marker = FENCE_PATTERN.exec(line)?.[1];
-    if (fence !== null) {
-      if (marker?.[0] === fence[0] && marker.length >= fence.length && line.trim() === marker)
-        fence = null;
-      continue;
-    }
-    if (marker !== undefined) {
-      fence = marker;
-      continue;
-    }
-    const prose = line.replaceAll(INLINE_CODE_PATTERN, (span) => ' '.repeat(span.length));
-    for (const match of prose.matchAll(LINK_PATTERN))
-      links.push({ line: index + 1, target: match[1].replace(/^<(.*)>$/, '$1') });
-  }
-  return links;
 };
 
 const linkTargetPath = (filePath, target) => {

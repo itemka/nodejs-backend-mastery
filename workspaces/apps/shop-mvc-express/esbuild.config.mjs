@@ -36,7 +36,7 @@ await esbuild.build({
   packages: 'external', // Keep node_modules external
   plugins: [workspacePlugin],
   platform: 'node',
-  target: 'node22',
+  target: 'node24',
   format: 'esm', // matches "type": "module"
   bundle: true,
   sourcemap: true,

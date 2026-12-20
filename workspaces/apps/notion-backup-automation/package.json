@@ -34,7 +34,7 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.3.1",
-    "@types/node": "^25.6.0",
+    "@types/node": "^24.19.5",
     "@types/yauzl": "^3.4.0",
     "@workspaces/cli-output": "workspace:*",
     "telegram-webhook-hub": "workspace:*",

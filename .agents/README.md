@@ -107,8 +107,9 @@ skill bodies into adapter files.
   same `--tool` option you used the first time. A renamed skill or role needs it. Its README has
   the steps
   ([Update or remove](https://github.com/itemka/agent-toolkit/blob/main/README.md#update-or-remove)).
-- The `@claude` workflow installs the toolkit at a pinned commit. To update it,
-  change `TOOLKIT_SHA` in [claude.yml](../.github/workflows/claude.yml).
+- Link to toolkit files on `main`. Run `pnpm run check:toolkit-refs` to verify them.
+- The `@claude` workflow installs a reviewed commit. To update it, change only
+  `TOOLKIT_SHA` in [claude.yml](../.github/workflows/claude.yml).
 - Claude cloud sessions, including the phone app, do not load the toolkit. They
   get this repository's rules, hooks, and project skill only.
 - A fresh clone validates without the toolkit: `pnpm run validate:all` does not

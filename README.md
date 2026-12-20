@@ -53,6 +53,7 @@ pnpm run validate:all      # validate + check:secrets + check:adapters + build
 pnpm run validate:changed  # scoped checks for changed workspaces
 pnpm run check:secrets     # scan staged/tracked files for secret patterns
 pnpm run check:adapters    # verify .claude adapters map to .agents/
+pnpm run check:toolkit-refs # verify links and names against agent-toolkit's main branch
 ```
 
 Use pnpm filters for app-specific work, for example `pnpm --filter local-llm-playground dev`.

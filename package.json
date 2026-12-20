@@ -23,6 +23,7 @@
     "validate:changed": "node scripts/validate-changed.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
     "check:adapters": "node scripts/check-adapters.mjs",
+    "check:toolkit-refs": "node scripts/check-toolkit-refs.mjs",
     "check:mcp": "node scripts/sync-mcp-to-codex.mjs --check",
     "sync-mcp": "node scripts/sync-mcp-to-codex.mjs",
     "mcp:run": "node scripts/run-with-mcp-env.mjs"
