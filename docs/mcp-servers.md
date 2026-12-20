@@ -41,7 +41,7 @@ never the shared `.mcp.json`.
 Anything not listed is local-only and opt-in. In particular, database,
 hosting/deploy, and container-gateway servers are not approved by default and
 must follow the
-[kit-configuring-mcp safety rules](https://github.com/itemka/agent-toolkit/blob/1c9190b50e51bf9dce514b191bedc4fcb5daf10c/skills/kit-configuring-mcp/SKILL.md#safety-rules):
+[kit-configuring-mcp safety rules](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-configuring-mcp/SKILL.md#safety-rules):
 production access must be exceptional, explicit, bounded, and reversible. Keep
 them out of the shared config — see [Personal Servers](#personal-servers).
 

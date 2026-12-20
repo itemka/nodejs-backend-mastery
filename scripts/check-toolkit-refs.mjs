@@ -1,7 +1,6 @@
-// Check that the docs' references to agent-toolkit resolve at the commit the
-// @claude workflow installs (TOOLKIT_SHA in .github/workflows/claude.yml), so a
-// rename in the toolkit cannot leave a broken link or name behind unnoticed:
-// 1. A link to a toolkit file or folder names TOOLKIT_SHA, its path exists at
+// Check the docs against one snapshot of agent-toolkit's main branch.
+// The @claude workflow pins its installer independently.
+// 1. A link to a toolkit file or folder names main, its path exists at
 //    that commit, and its #anchor matches a heading in the file.
 // 2. Every kit- name is a skill or a role of the toolkit at that commit.
 // 3. A `§ _Heading_` that follows a toolkit link or kit- name in the same
@@ -9,10 +8,8 @@
 // Only Markdown files that Git tracks are read, outside fenced code. Links
 // inside inline code are not links, but kit- names inside it still count.
 //
-// The toolkit is read with git: from AGENT_TOOLKIT_DIR when it is set (a clone
-// that has the commit), otherwise by fetching that one commit from TOOLKIT_URL,
-// which needs network access. That is why this check runs in CI and is not
-// part of validate:all, which stays offline.
+// AGENT_TOOLKIT_DIR selects a clone's local main branch for offline checks.
+// CI fetches main from TOOLKIT_URL, so the check stays outside validate:all.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -25,6 +22,8 @@ import { blankInlineCode, headingSlug, headingSlugs, proseLines } from './lib/ma
 import { gitEnvForOtherRepo } from './lib/repo.mjs';
 
 const WORKFLOW = '.github/workflows/claude.yml';
+const TOOLKIT_BRANCH = 'main';
+const TOOLKIT_REF = `refs/heads/${TOOLKIT_BRANCH}`;
 const DOC_PATHS = ['AGENTS.md', 'CLAUDE.md', 'README.md', '.agents', '.claude', 'docs'];
 
 // docs/plan-* files are local working plans, and .claude/worktrees/ holds whole
@@ -40,7 +39,6 @@ const QUALIFIER_BEFORE = /\b(skill|role|subagent)\s+`?$/i;
 const LIST_ITEM_PATTERN = /^\s*(?:[-+*]|\d{1,9}[.)])\s+/;
 const TABLE_DIVIDER_PATTERN = /^:?-+:?\s*\|/;
 const SECTION_PATTERN = /§\s*(_[^_]+_(?:\s*(?:,\s*and|,|and)\s*_[^_]+_)*)/g;
-const SHA_PATTERN = /^[0-9a-f]{40}$/;
 
 class SetupError extends Error {}
 
@@ -62,51 +60,46 @@ const git = (args, cwd) => {
   }
 };
 
-const workflowValue = (workflow, key) => {
-  const values = [...workflow.matchAll(new RegExp(String.raw`^\s*${key}:\s*(\S+)\s*$`, 'gm'))].map(
-    (match) => match[1].replace(/^(['"])(.*)\1$/, '$2'),
+const readToolkitUrl = () => {
+  if (!existsSync(WORKFLOW)) throw new SetupError(`${WORKFLOW} is missing.`);
+  const workflow = readFileSync(WORKFLOW, 'utf8');
+  const values = [...workflow.matchAll(/^\s*TOOLKIT_URL:\s*(\S+)\s*$/gm)].map((match) =>
+    match[1].replace(/^(['"])(.*)\1$/, '$2'),
   );
   if (values.length !== 1)
-    throw new SetupError(`${WORKFLOW} must set ${key} exactly once, found ${values.length}.`);
+    throw new SetupError(`${WORKFLOW} must set TOOLKIT_URL exactly once, found ${values.length}.`);
   return values[0];
 };
 
-const readPin = () => {
-  if (!existsSync(WORKFLOW)) throw new SetupError(`${WORKFLOW} is missing.`);
-  const workflow = readFileSync(WORKFLOW, 'utf8');
-  const sha = workflowValue(workflow, 'TOOLKIT_SHA');
-  if (!SHA_PATTERN.test(sha))
-    throw new SetupError(`TOOLKIT_SHA must be a full 40-character commit SHA, got '${sha}'.`);
-  return { sha, url: workflowValue(workflow, 'TOOLKIT_URL') };
-};
+const resolveCommit = (root, ref) => git(['rev-parse', '--verify', `${ref}^{commit}`], root).trim();
 
-const openToolkit = ({ sha, url }) => {
+const openToolkit = () => {
   const localDir = process.env.AGENT_TOOLKIT_DIR;
   if (localDir) {
     try {
-      git(['cat-file', '-e', `${sha}^{commit}`], localDir);
+      return { root: localDir, sha: resolveCommit(localDir, TOOLKIT_REF), close: () => {} };
     } catch {
       throw new SetupError(
-        `AGENT_TOOLKIT_DIR (${localDir}) has no commit ${sha}. Run git fetch there, or unset AGENT_TOOLKIT_DIR to fetch the commit.`,
+        `Cannot read local ${TOOLKIT_BRANCH} in AGENT_TOOLKIT_DIR (${localDir}). Use a clone with that branch or unset AGENT_TOOLKIT_DIR to fetch it.`,
       );
     }
-    return { root: localDir, close: () => {} };
   }
+  const url = readToolkitUrl();
   const root = mkdtempSync(join(tmpdir(), 'agent-toolkit-'));
   const close = () => rmSync(root, { force: true, recursive: true });
   try {
     git(['init', '--quiet'], root);
-    git(['fetch', '--quiet', '--depth', '1', '--no-tags', url, sha], root);
+    git(['fetch', '--quiet', '--depth', '1', '--no-tags', '--', url, TOOLKIT_REF], root);
+    return { root, sha: resolveCommit(root, 'FETCH_HEAD'), close };
   } catch (error) {
     close();
     throw new SetupError(
-      `Could not fetch ${sha} from ${url}. The check needs network access, or AGENT_TOOLKIT_DIR set to a clone that has the commit. (${error.message})`,
+      `Could not fetch ${TOOLKIT_BRANCH} from ${url}. For offline checks, set AGENT_TOOLKIT_DIR to a clone with a local ${TOOLKIT_BRANCH} branch. (${error.message})`,
     );
   }
-  return { root, close };
 };
 
-const toolkitReader = ({ root }, sha) => {
+const toolkitReader = ({ root, sha }) => {
   const files = new Set(git(['ls-tree', '-r', '-z', '--name-only', sha], root).split('\0'));
   files.delete('');
   const slugs = new Map();
@@ -171,7 +164,7 @@ const paragraphs = (markdown) => {
 
 const lineAt = ({ starts }, offset) => starts.findLast((start) => start.offset <= offset).line;
 
-const checkFile = (path, toolkit, sha, problems) => {
+const checkFile = (path, toolkit, problems) => {
   for (const paragraph of paragraphs(readFileSync(path, 'utf8'))) {
     const at = (offset) => `${path}:${lineAt(paragraph, offset)}`;
     const prose = blankInlineCode(paragraph.text);
@@ -189,7 +182,7 @@ const checkFile = (path, toolkit, sha, problems) => {
       urlSpans.push([match.index, end]);
       const filePath = decodeComponent(parts.join('/')).replace(/\/+$/, '');
       references.push({ end, file: kind === 'blob' && filePath.endsWith('.md') ? filePath : null });
-      if (ref !== sha) problems.ref.push(`${at(match.index)} -> ${url} (uses ${ref})`);
+      if (ref !== TOOLKIT_BRANCH) problems.ref.push(`${at(match.index)} -> ${url} (uses ${ref})`);
       const exists = kind === 'blob' ? toolkit.hasFile(filePath) : toolkit.hasFolder(filePath);
       if (!exists) {
         problems.path.push(`${at(match.index)} -> ${url}`);
@@ -232,32 +225,31 @@ const checkFile = (path, toolkit, sha, problems) => {
 };
 
 const main = () => {
-  const pin = readPin();
   const docs = git(['ls-files', '-z', '--cached', '--', ...DOC_PATHS])
     .split('\0')
     .filter((path) => isInScope(path) && existsSync(path));
-  const opened = openToolkit(pin);
+  const opened = openToolkit();
   const problems = { ref: [], path: [], anchor: [], name: [], section: [] };
   try {
-    const toolkit = toolkitReader(opened, pin.sha);
-    for (const path of docs) checkFile(path, toolkit, pin.sha, problems);
+    const toolkit = toolkitReader(opened);
+    for (const path of docs) checkFile(path, toolkit, problems);
   } finally {
     opened.close();
   }
 
-  const short = pin.sha.slice(0, 7);
+  const revision = `${TOOLKIT_BRANCH} (${opened.sha.slice(0, 7)})`;
   const failures = [
-    { label: `toolkit links that do not use TOOLKIT_SHA (${short}):`, items: problems.ref },
-    { label: `toolkit links to a path that ${short} does not have:`, items: problems.path },
+    { label: `toolkit links that do not use ${TOOLKIT_BRANCH}:`, items: problems.ref },
+    { label: 'toolkit links to a missing path:', items: problems.path },
     { label: 'toolkit links to a heading the file does not have:', items: problems.anchor },
-    { label: `kit- names that are not a skill or role at ${short}:`, items: problems.name },
+    { label: 'kit- names that are not a skill or role:', items: problems.name },
     { label: 'sections (§) that the toolkit file does not have:', items: problems.section },
   ].filter(({ items }) => items.length > 0);
 
   if (failures.length === 0) {
     console.log(
       `${ui.prefix('[check:toolkit-refs]')} ${ui.ok(
-        `every agent-toolkit link, section, and kit- name resolves at ${short}`,
+        `every agent-toolkit link, section, and kit- name resolves on ${revision}`,
       )}`,
     );
     return 0;
@@ -268,7 +260,7 @@ const main = () => {
   }
   console.error(
     ui.muted(
-      `\nLink to the toolkit at TOOLKIT_SHA from ${WORKFLOW}, and use names and headings that exist at that commit. After moving TOOLKIT_SHA, put the same SHA in every toolkit link.`,
+      `\nUse toolkit links on ${TOOLKIT_BRANCH} and check the paths, names, and headings against ${revision}.`,
     ),
   );
   return 1;

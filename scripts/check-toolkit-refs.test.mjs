@@ -39,14 +39,15 @@ const writeFiles = (root, files) => {
 describe('check-toolkit-refs', () => {
   let tempDir;
   let toolkitDir;
-  let sha;
+  let mainSha;
+  let installerSha;
   let repoDir;
 
   before(() => {
     tempDir = mkdtempSync(join(tmpdir(), 'check-toolkit-refs-test-'));
     toolkitDir = join(tempDir, 'toolkit');
     mkdirSync(toolkitDir);
-    git(toolkitDir, 'init', '--quiet');
+    git(toolkitDir, 'init', '--quiet', '--initial-branch=main');
     writeFiles(toolkitDir, {
       'README.md': '# agent-toolkit\n\n### Update or remove\n\n```md\n## Not A Heading\n```\n',
       'skills/kit-plan/SKILL.md': [
@@ -63,7 +64,13 @@ describe('check-toolkit-refs', () => {
     });
     git(toolkitDir, 'add', '-A');
     git(toolkitDir, 'commit', '--quiet', '-m', 'toolkit');
-    sha = git(toolkitDir, 'rev-parse', 'HEAD');
+    mainSha = git(toolkitDir, 'rev-parse', 'HEAD');
+
+    // Neither the checked-out branch nor the installer pin has main's heading.
+    git(toolkitDir, 'switch', '--quiet', '-c', 'other');
+    writeFiles(toolkitDir, { 'README.md': '# Other branch\n' });
+    git(toolkitDir, 'commit', '--quiet', '-am', 'change heading');
+    installerSha = git(toolkitDir, 'rev-parse', 'HEAD');
   });
 
   after(() => {
@@ -75,19 +82,19 @@ describe('check-toolkit-refs', () => {
     git(repoDir, 'init', '--quiet');
   });
 
-  const workflow = ({ pin = sha, url = `${BASE}.git` } = {}) =>
+  const workflow = () =>
     [
       'jobs:',
       '  claude:',
       '    env:',
-      `      TOOLKIT_URL: ${url}`,
-      `      TOOLKIT_SHA: ${pin}`,
+      `      TOOLKIT_URL: file://${toolkitDir}`,
+      `      TOOLKIT_SHA: ${installerSha}`,
       '',
     ].join('\n');
 
   // Writes and stages the given files; anything else in the repo stays untracked.
-  const run = (files, { env = { AGENT_TOOLKIT_DIR: toolkitDir }, pin } = {}) => {
-    const tracked = { '.github/workflows/claude.yml': workflow({ pin }), ...files };
+  const run = (files, { env = { AGENT_TOOLKIT_DIR: toolkitDir } } = {}) => {
+    const tracked = { '.github/workflows/claude.yml': workflow(), ...files };
     writeFiles(repoDir, tracked);
     git(repoDir, 'add', '--', ...Object.keys(tracked));
     return spawnSync(process.execPath, [SCRIPT_PATH], {
@@ -97,39 +104,36 @@ describe('check-toolkit-refs', () => {
     });
   };
 
-  it('accepts links, anchors, names, and sections that resolve at TOOLKIT_SHA', () => {
+  it('checks links, anchors, names, and sections on local main regardless of HEAD and the installer pin', () => {
     const result = run({
       'AGENTS.md': [
-        `- [update](${BASE}/blob/${sha}/README.md#update-or-remove) and [skills](${BASE}/tree/${sha}/skills/)`,
-        `- <${BASE}/blob/${sha}/skills/kit-plan/plan-file-template.md> and [repo](${BASE})`,
+        `- [update](${BASE}/blob/main/README.md#update-or-remove) and [skills](${BASE}/tree/main/skills/)`,
+        `- <${BASE}/blob/main/skills/kit-plan/plan-file-template.md> and [repo](${BASE})`,
         '- Use the `kit-plan` skill § _Plan Artifact Policy_ and _Executing a Plan_, and the kit-debug role.',
         '',
       ].join('\n'),
       'docs/adr/0001-x.md': [
-        `Read [kit-plan/SKILL.md](${BASE}/blob/${sha}/skills/kit-plan/SKILL.md)`,
+        `Read [kit-plan/SKILL.md](${BASE}/blob/main/skills/kit-plan/SKILL.md)`,
         '§ _Pass 1 — Triage',
         '  and scope_ and [local](./README.md) § _Not In The Toolkit_.',
         '',
-        `[debug](${BASE}/blob/${sha}/agents/kit-debug.md#boundaries) § _Boundaries_; § _Boundaries_`,
+        `[debug](${BASE}/blob/main/agents/kit-debug.md#boundaries) § _Boundaries_; § _Boundaries_`,
         '',
       ].join('\n'),
     });
 
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, new RegExp(`resolves at ${sha.slice(0, 7)}`));
+    assert.ok(result.stdout.includes(`main (${mainSha.slice(0, 7)})`));
   });
 
-  it('rejects a link that does not use TOOLKIT_SHA', () => {
+  it('rejects a link pinned to the installer commit', () => {
     const result = run({
-      'CLAUDE.md': `See [plan](${BASE}/blob/main/skills/kit-plan/SKILL.md).\n`,
+      'CLAUDE.md': `See [plan](${BASE}/blob/${installerSha}/skills/kit-plan/SKILL.md).\n`,
     });
 
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /do not use TOOLKIT_SHA/);
-    assert.match(
-      result.stderr,
-      /CLAUDE\.md:1 -> .*\/blob\/main\/skills\/kit-plan\/SKILL\.md \(uses main\)/,
-    );
+    assert.match(result.stderr, /do not use main/);
+    assert.ok(result.stderr.includes(`CLAUDE.md:1 -> ${BASE}/blob/${installerSha}/`));
   });
 
   for (const [label, kind, path] of [
@@ -138,28 +142,28 @@ describe('check-toolkit-refs', () => {
     ['a folder linked as a file', 'blob', 'skills/kit-plan'],
   ]) {
     it(`rejects a link to ${label}`, () => {
-      const link = `${kind}/${sha}/${path}`;
+      const link = `${kind}/main/${path}`;
       const result = run({ '.agents/README.md': `# Agents\n\n[x](${BASE}/${link})\n` });
 
       assert.equal(result.status, 1);
-      assert.doesNotMatch(result.stderr, /do not use TOOLKIT_SHA/);
-      assert.match(result.stderr, /to a path that .* does not have/);
+      assert.doesNotMatch(result.stderr, /do not use main/);
+      assert.match(result.stderr, /to a missing path/);
       assert.match(result.stderr, /\.agents\/README\.md:3 -> /);
     });
   }
 
-  it('checks the pin on a tree root even without a trailing slash', () => {
+  it('checks the branch on a tree root even without a trailing slash', () => {
     const result = run({
-      'README.md': `[head](${BASE}/tree/main) and [pinned](${BASE}/tree/${sha})`,
+      'README.md': `[head](${BASE}/tree/main) and [other](${BASE}/tree/other)`,
     });
 
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /\/tree\/main \(uses main\)/);
-    assert.doesNotMatch(result.stderr, /to a path that/);
+    assert.match(result.stderr, /\/tree\/other \(uses other\)/);
+    assert.doesNotMatch(result.stderr, /\/tree\/main|to a missing path/);
   });
 
   it('checks heading fragments after a query string', () => {
-    const url = `${BASE}/blob/${sha}/README.md?ref=docs`;
+    const url = `${BASE}/blob/main/README.md?ref=docs`;
     const result = run({
       'README.md': `[valid](${url}#update-or-remove) and [broken](${url}#deleted)`,
     });
@@ -172,9 +176,9 @@ describe('check-toolkit-refs', () => {
   it('rejects an anchor that no heading creates, including one inside a code block', () => {
     const result = run({
       'docs/guide.md': [
-        `[a](${BASE}/blob/${sha}/README.md#update)`,
-        `[b](${BASE}/blob/${sha}/README.md#not-a-heading)`,
-        `[c](${BASE}/blob/${sha}/skills/kit-plan/SKILL.md#code-heading)`,
+        `[a](${BASE}/blob/main/README.md#update)`,
+        `[b](${BASE}/blob/main/README.md#not-a-heading)`,
+        `[c](${BASE}/blob/main/skills/kit-plan/SKILL.md#code-heading)`,
         '',
       ].join('\n'),
     });
@@ -203,7 +207,7 @@ describe('check-toolkit-refs', () => {
         'The `kit-plan` skill § _Plan Artifact Policy_ and _Running a',
         '  Plan_.',
         '',
-        `[template](${BASE}/blob/${sha}/skills/kit-plan/plan-file-template.md) § _Goal_`,
+        `[template](${BASE}/blob/main/skills/kit-plan/plan-file-template.md) § _Goal_`,
         '',
       ].join('\n'),
     });
@@ -262,10 +266,10 @@ describe('check-toolkit-refs', () => {
     const result = run({
       'docs/guide.md': [
         '```md',
-        `[x](${BASE}/blob/main/skills/kit-gone/SKILL.md) and kit-gone`,
+        `[x](${BASE}/blob/other/skills/kit-gone/SKILL.md) and kit-gone`,
         '```',
         '',
-        `Write \`${BASE}/blob/main/README.md\` like this.`,
+        `Write \`${BASE}/blob/other/README.md\` like this.`,
         '',
       ].join('\n'),
       'docs/plan-x.md': 'The `kit-gone` skill.\n',
@@ -280,18 +284,18 @@ describe('check-toolkit-refs', () => {
     assert.equal(result.status, 0, result.stderr);
   });
 
-  it('rejects a TOOLKIT_SHA that is not a full commit SHA', () => {
-    const result = run({ 'AGENTS.md': '# Agents\n' }, { pin: 'main' });
+  it('reports a missing toolkit URL before fetching', () => {
+    const result = run({ '.github/workflows/claude.yml': 'jobs: {}\n' }, { env: {} });
 
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /TOOLKIT_SHA must be a full 40-character commit SHA, got 'main'/);
+    assert.match(result.stderr, /must set TOOLKIT_URL exactly once, found 0/);
   });
 
-  it('reports an AGENT_TOOLKIT_DIR that lacks the commit', () => {
-    const result = run({ 'AGENTS.md': '# Agents\n' }, { pin: 'a'.repeat(40) });
+  it('reports an AGENT_TOOLKIT_DIR without local main', () => {
+    const result = run({ 'AGENTS.md': '# Agents\n' }, { env: { AGENT_TOOLKIT_DIR: repoDir } });
 
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /AGENT_TOOLKIT_DIR .* has no commit a{40}/);
+    assert.match(result.stderr, /Cannot read local main in AGENT_TOOLKIT_DIR/);
   });
 
   it('reads the local toolkit independently of the project Git environment', () => {
@@ -309,16 +313,16 @@ describe('check-toolkit-refs', () => {
     assert.equal(result.status, 0, result.stderr);
   });
 
-  it('fetches TOOLKIT_SHA outside the project when AGENT_TOOLKIT_DIR is not set', () => {
+  it('fetches main outside the project even when the default branch and installer pin differ', () => {
     const result = run(
       {
-        '.github/workflows/claude.yml': workflow({ url: `file://${toolkitDir}` }),
-        'AGENTS.md': 'Use the `kit-plan` skill § _Plan Artifact Policy_.\n',
+        'AGENTS.md': `[update](${BASE}/blob/main/README.md#update-or-remove)`,
       },
       { env: { GIT_DIR: join(repoDir, '.git'), GIT_WORK_TREE: repoDir } },
     );
 
     assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout.includes(`main (${mainSha.slice(0, 7)})`));
     assert.equal(existsSync(join(repoDir, '.git', 'FETCH_HEAD')), false);
   });
 });

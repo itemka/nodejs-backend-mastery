@@ -133,7 +133,7 @@ jobs:
         run: pnpm run check:secrets
       - name: Check agent adapters
         run: pnpm run check:adapters
-      # Fetches the pinned agent-toolkit commit from GitHub, so it stays out of validate:all.
+      # Fetches agent-toolkit's main branch from GitHub, so it stays out of validate:all.
       - name: Check agent-toolkit links
         run: pnpm run check:toolkit-refs
       - name: Check MCP config drift
