@@ -81,6 +81,10 @@ and path-scoped because raw output stays in the conversation transcript.
   `pnpm run validate:all` (adds `check:secrets`, `check:adapters`, `check:mcp`, and
   `build`).
   Use `pnpm run validate:changed` for the scoped, hook-driven path.
+- `pnpm run check:toolkit-refs` checks every agent-toolkit link, section, and `kit-` name in the
+  docs at the commit pinned in `.github/workflows/claude.yml`. It fetches that commit from
+  GitHub, so CI runs it outside `validate:all`; set `AGENT_TOOLKIT_DIR` to a toolkit clone that
+  has the commit to run it offline.
 - Codex sandbox note: `pnpm` is Corepack-backed here and may stall before
   failing when sandboxed network access prevents Corepack from verifying the
   pinned package manager. Prefer direct Node entry points for package scripts

@@ -38,14 +38,14 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
   live only in agent-toolkit and are removed here.
 - **References.** Entry points name toolkit skills by name and link to no path in a user's home
   folder. Other docs link to a moved file by its URL in agent-toolkit, with the link text
-  unchanged.
+  unchanged. Since 2026-12-20 that URL names the commit in `TOOLKIT_SHA` (see CI), not `main`.
 - **Names.** A project skill or subagent does not reuse a toolkit name.
 - **Rules.** `project.md` and `change-discipline.md` stay here unchanged, except that `project.md`
   now names the toolkit's `kit-plan` skill. A session without the toolkit still gets them.
 - **CI.** [claude.yml](../../.github/workflows/claude.yml) clones agent-toolkit at a pinned full
   commit SHA into the runner's temp folder and runs `install.sh --tool claude` before Claude
   starts ([PR 91](https://github.com/itemka/nodejs-backend-mastery/pull/91)). To update it,
-  review the toolkit change and replace `TOOLKIT_SHA`.
+  review the toolkit change and replace `TOOLKIT_SHA` and the commit in the toolkit links.
 - **Cloud route: not adopted.** Claude cloud sessions, including the phone app, load the clone's
   `.claude/` files and the skills enabled on the claude.ai account, not `~/.claude/`. After this
   change they get this repository's rules, hooks, and project skill, but no toolkit skills or
@@ -65,9 +65,10 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
   Accepted.
 - The moved files still carry some wording and links from this repository. The toolkit's own
   audit removes them; this repository does not edit them.
-- Links to moved files point at agent-toolkit's `main` branch. `check:adapters` checks only links
-  inside this repository, so a rename in the toolkit can break one of them without a failing check
-  here.
+- Links to moved files name the commit in `TOOLKIT_SHA`, so they show what CI installs, not the
+  newest toolkit, until the pin moves. `check:toolkit-refs` fails when one of them, a `§` section,
+  or a `kit-` name does not exist at that commit. It fetches the commit from GitHub, so it runs in
+  CI and not in `validate:all`.
 - [ADR-0003](./0003-ai-agent-surface-promotion-bar.md) keeps governing this repository's own
   surfaces. Surfaces in agent-toolkit are decided there.
 - Rollback: revert the cutover PR to restore the local layer. Uninstall the toolkit first, or its
@@ -96,4 +97,7 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
   the toolkit does not use.
 - `TOOLKIT_SHA` in `claude.yml` must be a full 40-character SHA; the workflow stops before Claude
   runs if it is not.
+- `pnpm run check:toolkit-refs` runs in CI. It fails when a toolkit link names another commit than
+  `TOOLKIT_SHA`, or when a toolkit path, anchor, `§` section, or `kit-` name does not exist at that
+  commit.
 - Revisit the cloud route when phone or cloud work on this repository needs the shared skills.
