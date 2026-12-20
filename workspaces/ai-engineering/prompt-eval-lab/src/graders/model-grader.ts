@@ -1,4 +1,4 @@
-import type { LlmProvider } from '@workspaces/packages/llm-client';
+import type { LlmProvider } from '@workspaces/llm-client';
 
 import type { TestCase } from '../datasets/types.js';
 import { type ModelGraderEvaluation, modelGraderResultSchema } from './types.js';

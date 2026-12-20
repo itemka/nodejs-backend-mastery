@@ -1,5 +1,5 @@
 {
-  "name": "@workspaces/packages/llm-client",
+  "name": "@workspaces/llm-client",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",

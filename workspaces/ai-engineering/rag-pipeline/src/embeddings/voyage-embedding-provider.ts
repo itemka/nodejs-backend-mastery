@@ -1,4 +1,4 @@
-import { HttpError } from '@workspaces/packages/errors';
+import { HttpError } from '@workspaces/errors';
 
 import type { EmbeddingProvider } from './embedding-provider.js';
 

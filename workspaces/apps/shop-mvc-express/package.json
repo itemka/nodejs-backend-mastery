@@ -15,8 +15,8 @@
   },
   "dependencies": {
     "@workspaces/cli-output": "workspace:*",
-    "@workspaces/packages/config": "workspace:*",
-    "@workspaces/packages/errors": "workspace:*",
+    "@workspaces/config": "workspace:*",
+    "@workspaces/errors": "workspace:*",
     "dotenv": "^17.2.3",
     "escape-html": "^1.0.3",
     "express": "^5.2.1",

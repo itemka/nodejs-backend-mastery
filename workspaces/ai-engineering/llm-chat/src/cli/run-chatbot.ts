@@ -1,5 +1,5 @@
 import * as ui from '@workspaces/cli-output';
-import type { LlmWebSearchSource } from '@workspaces/packages/llm-client';
+import type { LlmWebSearchSource } from '@workspaces/llm-client';
 
 import type { ChatOptions, Messages, ToolEvent } from '../chat/types.js';
 

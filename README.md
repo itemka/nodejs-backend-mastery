@@ -35,7 +35,7 @@ Most topics are still `todo` or `partial`; flip status in the same PR as the cod
 
 ## Tooling
 
-- Package manager: `pnpm@10.33.0`
+- Package manager: `pnpm@12.30.1`
 - Runtime: Node.js `>=24` (see [.nvmrc](.nvmrc))
 - Workspaces: declared in [pnpm-workspace.yaml](pnpm-workspace.yaml)
 

@@ -13,10 +13,10 @@
     "test:coverage": "vitest run --coverage",
     "test:mutation": "stryker run",
     "lint": "eslint src tests --ext .ts",
-    "build": "pnpm --filter @workspaces/packages/errors run build && node esbuild.config.mjs"
+    "build": "pnpm --filter @workspaces/errors run build && node esbuild.config.mjs"
   },
   "dependencies": {
-    "@workspaces/packages/errors": "workspace:*",
+    "@workspaces/errors": "workspace:*",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "zod": "^4.1.12"

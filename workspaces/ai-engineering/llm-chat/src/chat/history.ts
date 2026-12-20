@@ -1,4 +1,4 @@
-import type { LlmContentBlock, LlmToolResultBlock } from '@workspaces/packages/llm-client';
+import type { LlmContentBlock, LlmToolResultBlock } from '@workspaces/llm-client';
 
 import type { Messages } from './types.js';
 

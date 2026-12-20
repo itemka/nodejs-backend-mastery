@@ -2,7 +2,7 @@
 
 A small Node.js/TypeScript CLI that runs an automated prompt-evaluation pipeline against an Anthropic Claude model. Loads a JSON dataset of test cases, renders each one through a prompt template, asks the model to solve it, then grades each response with a model-based grader plus a code-based syntax validator.
 
-Provider-neutral on top of [`@workspaces/packages/llm-client`](../../packages/llm-client) — Anthropic adapter today, others can be added without changing the eval pipeline.
+Provider-neutral on top of [`@workspaces/llm-client`](../../packages/llm-client) — Anthropic adapter today, others can be added without changing the eval pipeline.
 
 The shape follows Anthropic's current eval guidance: define task-specific,
 measurable success criteria, prefer automated grading when possible, and combine
@@ -115,7 +115,7 @@ The HTML report includes:
 - `src/main.ts` — thin CLI bootstrap.
 - `src/cli/args.ts` — flag parser.
 - `src/cli/run-eval.ts` — orchestrates env load, dataset load, runner, summary, and report file output.
-- `src/config/env.ts` — `.env` loading wrapper that supplies the local `.env` path to `@workspaces/packages/llm-client`.
+- `src/config/env.ts` — `.env` loading wrapper that supplies the local `.env` path to `@workspaces/llm-client`.
 - `src/datasets/types.ts`, `load-dataset.ts` — Zod-validated dataset model.
 - `src/prompts/templates.ts`, `render-prompt.ts` — named-template registry and `{{var}}` interpolator.
 - `src/eval/runner.ts` — single-case orchestration and dataset-level runner with bounded concurrency.

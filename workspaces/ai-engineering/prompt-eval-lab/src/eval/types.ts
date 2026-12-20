@@ -1,4 +1,4 @@
-import type { LlmProvider, LlmUsage } from '@workspaces/packages/llm-client';
+import type { LlmProvider, LlmUsage } from '@workspaces/llm-client';
 
 import type { TestCase, TestCaseFormat } from '../datasets/types.js';
 import type { SyntaxScore } from '../graders/code-validators.js';

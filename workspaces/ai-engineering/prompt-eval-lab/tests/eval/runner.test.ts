@@ -1,4 +1,4 @@
-import type { LlmProvider, LlmRequest, LlmResponse } from '@workspaces/packages/llm-client';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@workspaces/llm-client';
 import { describe, expect, it } from 'vitest';
 
 import type { Dataset, TestCase } from '../../src/datasets/types.js';

@@ -2,7 +2,7 @@
 
 Small runnable examples for learning the Claude API, MCP, Claude Code workflows, and related AI engineering patterns.
 
-Examples build on top of [`@workspaces/packages/llm-client`](../packages/llm-client/), a small provider-neutral wrapper around the Anthropic SDK.
+Examples build on top of [`@workspaces/llm-client`](../packages/llm-client/), a small provider-neutral wrapper around the Anthropic SDK.
 
 ## Examples
 

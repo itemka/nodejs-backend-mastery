@@ -1,7 +1,7 @@
 # LLM Chat
 
 Minimal Node.js/TypeScript LLM chat CLI built on the shared
-[`@workspaces/packages/llm-client`](../../packages/llm-client/) package.
+[`@workspaces/llm-client`](../../packages/llm-client/) package.
 The app stays focused on interactive chat behavior while the provider-neutral
 LLM types and Anthropic adapter live in the shared package for reuse by other
 AI engineering examples.

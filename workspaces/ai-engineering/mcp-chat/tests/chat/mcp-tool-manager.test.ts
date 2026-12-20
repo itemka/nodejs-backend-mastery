@@ -1,4 +1,4 @@
-import type { LlmToolUseBlock } from '@workspaces/packages/llm-client';
+import type { LlmToolUseBlock } from '@workspaces/llm-client';
 import { describe, expect, it } from 'vitest';
 
 import { createMcpToolManager } from '../../src/chat/mcp-tool-manager.js';

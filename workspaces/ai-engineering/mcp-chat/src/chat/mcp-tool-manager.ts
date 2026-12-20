@@ -3,7 +3,7 @@ import type {
   LlmToolInputSchema,
   LlmToolResultBlock,
   LlmToolUseBlock,
-} from '@workspaces/packages/llm-client';
+} from '@workspaces/llm-client';
 
 import type { McpCallToolResult, McpStdioClient, McpTool } from '../client/mcp-client.js';
 

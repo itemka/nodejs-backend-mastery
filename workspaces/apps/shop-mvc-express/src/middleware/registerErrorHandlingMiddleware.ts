@@ -1,9 +1,5 @@
 import * as ui from '@workspaces/cli-output';
-import {
-  type NormalizedHttpError,
-  NotFoundError,
-  normalizeHttpError,
-} from '@workspaces/packages/errors';
+import { type NormalizedHttpError, NotFoundError, normalizeHttpError } from '@workspaces/errors';
 import escapeHtml from 'escape-html';
 import { Router, type NextFunction, type Request, type Response } from 'express';
 

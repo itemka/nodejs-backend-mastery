@@ -11,14 +11,14 @@ const __dirname = path.dirname(__filename);
 const workspacePlugin = {
   name: 'workspace',
   setup(build) {
-    build.onResolve({ filter: /^@workspaces\/packages\/config$/ }, () => {
+    build.onResolve({ filter: /^@workspaces\/config$/ }, () => {
       return {
         path: path.join(__dirname, '../../packages/config/src/index.ts'),
         external: false,
       };
     });
 
-    build.onResolve({ filter: /^@workspaces\/packages\/errors$/ }, () => {
+    build.onResolve({ filter: /^@workspaces\/errors$/ }, () => {
       return {
         path: path.join(__dirname, '../../packages/errors/src/index.ts'),
         external: false,

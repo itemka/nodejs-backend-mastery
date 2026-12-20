@@ -2,7 +2,7 @@ import type {
   LlmAnthropicTextEditorToolDefinition,
   LlmToolResultBlock,
   LlmToolUseBlock,
-} from '@workspaces/packages/llm-client';
+} from '@workspaces/llm-client';
 
 export const TEXT_EDITOR_TOOL_NAME = 'str_replace_based_edit_tool' as const;
 export const TEXT_EDITOR_TOOL_TYPE = 'text_editor_20250728' as const;

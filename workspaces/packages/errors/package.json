@@ -1,5 +1,5 @@
 {
-  "name": "@workspaces/packages/errors",
+  "name": "@workspaces/errors",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",

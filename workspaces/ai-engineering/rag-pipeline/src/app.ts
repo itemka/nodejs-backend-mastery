@@ -1,4 +1,4 @@
-import { NotFoundError } from '@workspaces/packages/errors';
+import { NotFoundError } from '@workspaces/errors';
 import express from 'express';
 import path from 'node:path';
 

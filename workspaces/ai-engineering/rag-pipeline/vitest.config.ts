@@ -4,10 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: {
-      '@workspaces/packages/errors': path.resolve(
-        import.meta.dirname,
-        '../../packages/errors/src/index.ts',
-      ),
+      '@workspaces/errors': path.resolve(import.meta.dirname, '../../packages/errors/src/index.ts'),
     },
   },
   test: {

@@ -1,4 +1,4 @@
-import { ValidationError, normalizeHttpError } from '@workspaces/packages/errors';
+import { ValidationError, normalizeHttpError } from '@workspaces/errors';
 import { ZodError } from 'zod';
 
 import type { ApiErrorPayload } from './api.js';

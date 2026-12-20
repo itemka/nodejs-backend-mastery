@@ -1,4 +1,4 @@
-import type { LlmUsage } from '@workspaces/packages/llm-client';
+import type { LlmUsage } from '@workspaces/llm-client';
 import { z } from 'zod';
 
 export const modelGraderResultSchema = z.object({
