@@ -14,7 +14,7 @@ Root entry points stay thin:
 
 ## What Belongs Here
 
-- Always-on rules for this repository.
+- Always-on rules that only this repository needs, such as its repo map.
 - Hook scripts run by AI tool lifecycle events.
 - Skills that only make sense in this repository, such as
   `architecture-diagrams`.
@@ -39,9 +39,9 @@ handoff summary, or that plan file — is decided by the toolkit's
 
 ## Folder Map
 
-- [rules/](./rules/) — Small always-on instructions that every AI tool should
-  follow before editing the repo. Keep these concise because they are likely
-  to be loaded often.
+- [rules/](./rules/) — [repo-map.md](./rules/repo-map.md): this repository's
+  layout, commands, and generated files. The generic always-on rules come from
+  agent-toolkit's `AGENTS.md`; this repository keeps no copy of them.
 - [skills/](./skills/) — Skills that depend on this repository. Today only
   [architecture-diagrams](./skills/architecture-diagrams/SKILL.md), which
   follows this repository's Structurizr model and Mermaid conventions.
@@ -111,7 +111,8 @@ skill bodies into adapter files.
 - The `@claude` workflow installs a reviewed commit. To update it, change only
   `TOOLKIT_SHA` in [claude.yml](../.github/workflows/claude.yml).
 - Claude cloud sessions, including the phone app, do not load the toolkit. They
-  get this repository's rules, hooks, and project skill only.
+  get this repository's repo map, hooks, and project skill only, without the
+  toolkit's always-on rules.
 - A fresh clone validates without the toolkit: `pnpm run validate:all` does not
   read it.
 

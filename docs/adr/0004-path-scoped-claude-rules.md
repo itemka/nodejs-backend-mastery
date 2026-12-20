@@ -11,9 +11,10 @@ The always-on entry surface — [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../
 [`.agents/rules/`](../../.agents/rules/) — was 340 lines and roughly 21 KB before this change,
 loaded in full before any skill, checklist, or source file. Part of it applies to a minority of
 sessions:
-[change-discipline.md](../../.agents/rules/change-discipline.md) names three generated artifacts
-by path, and [repo-map.md](../../.agents/rules/repo-map.md) carries per-workspace and per-command
-detail across 108 lines.
+`change-discipline.md` (removed on 2026-12-20; its list is now in
+[repo-map.md](../../.agents/rules/repo-map.md) § _Generated Files_) names three generated
+artifacts by path, and [repo-map.md](../../.agents/rules/repo-map.md) carries per-workspace
+and per-command detail across 108 lines.
 
 A 2026-09-17 review of certification material against this repository surfaced one piece of
 guidance with no viable home: how Claude Code itself behaves when a workflow drives it — print

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Claude Code Notes
 
-Project rules, repo layout, and change discipline are imported from `AGENTS.md` → `.agents/rules/{project,repo-map,change-discipline}.md`. Read those first — they are the source of truth and apply to every AI agent. Do not duplicate their content here.
+`AGENTS.md`, imported above, is the entry point for every AI agent. It links [.agents/rules/repo-map.md](.agents/rules/repo-map.md) for repo layout, commands, and generated files; the always-on rules come from agent-toolkit's `AGENTS.md`. Do not duplicate their content here.
 
 ### Where to find things
 

@@ -17,7 +17,7 @@ Project-specific orientation for AI agents. Keep this file easy to edit when cop
 - Architecture decision records live under `docs/adr/`. Read
   `docs/adr/README.md` before recording a decision; it owns the numbering,
   required sections, and status lifecycle.
-- Project AI-agent material lives under `.agents/*`; shared skills, role specs, and checklists come from agent-toolkit ([ADR-0007](../../docs/adr/0007-shared-agent-toolkit.md)). Tool-specific adapters live under `.claude/`, `.codex/`, `.cursor/`, or `.github/` and should stay thin (see [.agents/README.md](../README.md) for design rules).
+- Project AI-agent material lives under `.agents/*`; shared skills, role specs, checklists, and the generic always-on rules come from agent-toolkit ([ADR-0007](../../docs/adr/0007-shared-agent-toolkit.md)). Tool-specific adapters live under `.claude/`, `.codex/`, `.cursor/`, or `.github/` and should stay thin (see [.agents/README.md](../README.md) for design rules).
 
 ## Context Loading Policy
 
@@ -100,6 +100,15 @@ and path-scoped because raw output stays in the conversation transcript.
 - Use pnpm filters for package-specific work, for example `pnpm --filter local-llm-playground test`.
 - `local-llm-playground` uses Vitest and has separate backend/client typecheck and build scripts.
 - `shop-mvc-express` has build, typecheck, and test (Vitest) scripts.
+
+## Generated Files
+
+Do not edit these by hand. Change their sources, then run the owning command:
+
+- `docs/architecture/generated/**`: `pnpm run arch:export`.
+- `workspaces/apps/shop-mvc-express/docs/openapi.json`:
+  `pnpm --filter shop-mvc-express openapi:generate`.
+- `pnpm-lock.yaml`: pnpm commands.
 
 ## Config And CI
 

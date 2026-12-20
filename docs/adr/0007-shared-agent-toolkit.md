@@ -31,16 +31,19 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
 
 ## Decision
 
-- **Boundary.** This repository keeps its project layer: `.agents/rules/` (`project.md`,
-  `change-discipline.md`, `repo-map.md`), `.agents/hooks/`, the `architecture-diagrams` skill and
-  its Claude adapter, `.claude/rules/`, the tool settings and MCP config, `AGENTS.md`, and
-  `CLAUDE.md`. Reusable skills, role specs, and checklists, with their Claude and Codex adapters,
-  live only in agent-toolkit and are removed here.
+- **Boundary.** This repository keeps its project layer: `.agents/rules/repo-map.md`,
+  `.agents/hooks/`, the `architecture-diagrams` skill and its Claude adapter, `.claude/rules/`,
+  the tool settings and MCP config, `AGENTS.md`, and `CLAUDE.md`. Reusable skills, role specs,
+  and checklists, with their Claude and Codex adapters, live only in agent-toolkit and are
+  removed here.
 - **References.** Entry points name toolkit skills by name and link to no path in a user's home
   folder. Other docs link to files and folders on agent-toolkit's `main` branch.
 - **Names.** A project skill or subagent does not reuse a toolkit name.
-- **Rules.** `project.md` and `change-discipline.md` stay here unchanged, except that `project.md`
-  now names the toolkit's `kit-plan` skill. A session without the toolkit still gets them.
+- **Rules.** Since 2026-12-20 this repository keeps no copy of the toolkit's always-on rules.
+  `project.md` and `change-discipline.md` were deleted, and their one project fact, the
+  generated-files list, moved to `repo-map.md` § _Generated Files_. Before that, `AGENTS.md`
+  linked both files (it did not import them), so an agent with the toolkit that followed the
+  links read the same rules twice.
 - **CI.** [claude.yml](../../.github/workflows/claude.yml) clones agent-toolkit at a pinned full
   commit SHA into the runner's temp folder and runs `install.sh --tool claude` before Claude
   starts ([PR 91](https://github.com/itemka/nodejs-backend-mastery/pull/91)). To update it,
@@ -58,10 +61,9 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
   A session without the toolkit has no shared skills or roles; install agent-toolkit to get them.
 - Cloud and phone sessions on this repository lose the moved skills and roles until the cloud
   route is adopted. Accepted on 2026-12-14.
-- With the toolkit installed, a Claude session loads two copies of `project.md` and
-  `change-discipline.md`: the toolkit's through the user-level `CLAUDE.md`, and this repository's
-  through `AGENTS.md`. They match today, except for the plan-skill link in `project.md`, and may drift after the toolkit's own cleanup.
-  Accepted.
+- Sessions without the toolkit (Claude cloud and phone sessions, Cursor, Copilot) get no generic
+  always-on rules from this repository, only `repo-map.md`, the hooks, and the checks. Accepted on
+  2026-12-20, so that sessions with the toolkit do not read the same rules twice.
 - The moved files still carry some wording and links from this repository. The toolkit's own
   audit removes them; this repository does not edit them.
 - Documentation links follow the latest toolkit changes without edits when the installer pin
