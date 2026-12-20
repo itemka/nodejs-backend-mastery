@@ -69,6 +69,6 @@ still produce output that does not satisfy the caller's contract.
 ## Validation
 
 ```bash
-pnpm --filter @workspaces/packages/llm-client typecheck
-pnpm --filter @workspaces/packages/llm-client test
+pnpm --filter @workspaces/llm-client typecheck
+pnpm --filter @workspaces/llm-client test
 ```

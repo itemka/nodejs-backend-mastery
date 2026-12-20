@@ -1,6 +1,6 @@
-import type { OutputFormatConfig, TextDeltaHandler } from '@workspaces/packages/llm-client';
+import type { OutputFormatConfig, TextDeltaHandler } from '@workspaces/llm-client';
 
-export type { ChatMessage, Messages } from '@workspaces/packages/llm-client';
+export type { ChatMessage, Messages } from '@workspaces/llm-client';
 
 export type ToolEvent =
   | { readonly toolName: string; readonly type: 'tool_requested' }

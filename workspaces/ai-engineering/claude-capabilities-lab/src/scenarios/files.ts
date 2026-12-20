@@ -1,5 +1,5 @@
 import * as ui from '@workspaces/cli-output';
-import { createAnthropicClient, createAnthropicFilesApi } from '@workspaces/packages/llm-client';
+import { createAnthropicClient, createAnthropicFilesApi } from '@workspaces/llm-client';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 

@@ -3,10 +3,13 @@ packages:
   - workspaces/ai-engineering/*
   - workspaces/packages/*
 
-ignoredBuiltDependencies:
-  - "@scarf/scarf"
-  - esbuild
-  - llm-checker
+allowBuilds:
+  "@google/genai": true
+  # Skip install telemetry, binary downloads and the CLI welcome message.
+  "@scarf/scarf": false
+  esbuild: false
+  llm-checker: false
+  protobufjs: true
 
 overrides:
   fast-uri: ^3.1.2

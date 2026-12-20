@@ -1,5 +1,5 @@
 import * as ui from '@workspaces/cli-output';
-import type { OutputFormatConfig } from '@workspaces/packages/llm-client';
+import type { OutputFormatConfig } from '@workspaces/llm-client';
 
 import type { ChatOptions } from '../chat/types.js';
 

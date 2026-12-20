@@ -1,4 +1,4 @@
-import type { ChatMessage } from '@workspaces/packages/llm-client';
+import type { ChatMessage } from '@workspaces/llm-client';
 import { describe, expect, it } from 'vitest';
 
 import type { ChatSession } from '../../src/chat/chat-session.js';

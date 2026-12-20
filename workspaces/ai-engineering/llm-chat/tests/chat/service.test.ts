@@ -5,7 +5,7 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmToolInputStreamEvent,
-} from '@workspaces/packages/llm-client';
+} from '@workspaces/llm-client';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_MAX_PAUSE_CONTINUATIONS, createChatService } from '../../src/chat/service.js';

@@ -248,9 +248,8 @@ Create a Vercel project with Root Directory `workspaces/apps/notion-backup-autom
 Preset Other, Node 24, and **Include source files outside the Root Directory** enabled. Keep the
 build settings from [package.json](package.json) and [vercel.json](vercel.json): `vercel-build`
 builds `@workspaces/telegram-contracts`; the worker and cron include Chromium and allow 300 s,
-Google re-login 120 s. Region is `fra1`. Vercel functions cannot resolve the repository's
-three-segment `@workspaces/packages/*` names, so the functions use npm packages and the
-two-segment `@workspaces/telegram-contracts`; `@workspaces/cli-output` is a dev dependency for
+Google re-login 120 s. Region is `fra1`. The functions use npm packages and
+`@workspaces/telegram-contracts`. `@workspaces/cli-output` is a dev dependency for
 the CLI only. Deploy through Git, not with the Vercel CLI from this checkout
 ([why](#security-and-maintenance)).
 

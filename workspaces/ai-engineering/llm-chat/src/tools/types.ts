@@ -1,4 +1,4 @@
-import type { LlmToolDefinition } from '@workspaces/packages/llm-client';
+import type { LlmToolDefinition } from '@workspaces/llm-client';
 
 import type { SearchDocsClient } from './search-docs-client.js';
 

@@ -1,4 +1,4 @@
-import { createProvider, loadConfig, loadEnvironment } from '@workspaces/packages/llm-client';
+import { createProvider, loadConfig, loadEnvironment } from '@workspaces/llm-client';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 

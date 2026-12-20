@@ -1,4 +1,4 @@
-import type { LlmToolResultBlock, LlmToolUseBlock } from '@workspaces/packages/llm-client';
+import type { LlmToolResultBlock, LlmToolUseBlock } from '@workspaces/llm-client';
 import path from 'node:path';
 
 import { parseTextEditorInput, TextEditorInputError } from './input.js';

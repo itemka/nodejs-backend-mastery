@@ -1,4 +1,4 @@
-import type { LlmToolResultBlock, LlmToolUseBlock } from '@workspaces/packages/llm-client';
+import type { LlmToolResultBlock, LlmToolUseBlock } from '@workspaces/llm-client';
 
 import { findToolByName } from './registry.js';
 import type { AppTool, AppToolExecutionContext } from './types.js';

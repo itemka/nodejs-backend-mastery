@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockWriteReport = vi.hoisted(() => vi.fn((_path: string) => 'html' as const));
 
-vi.mock('@workspaces/packages/llm-client', () => ({ createProvider: vi.fn(() => ({})) }));
+vi.mock('@workspaces/llm-client', () => ({ createProvider: vi.fn(() => ({})) }));
 vi.mock('../../src/config/env.js', () => ({
   loadConfig: vi.fn(() => ({ model: 'stub-model' })),
   loadEnvironment: vi.fn(),

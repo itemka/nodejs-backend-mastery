@@ -1,4 +1,4 @@
-import { baseSchema, defineEnv } from '@workspaces/packages/config';
+import { baseSchema, defineEnv } from '@workspaces/config';
 import dotenv from 'dotenv';
 
 dotenv.config();

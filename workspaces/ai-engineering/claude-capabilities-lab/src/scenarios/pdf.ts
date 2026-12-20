@@ -5,7 +5,7 @@ import {
   type LlmContentBlock,
   type LlmDocumentBlock,
   type LlmRequest,
-} from '@workspaces/packages/llm-client';
+} from '@workspaces/llm-client';
 import path from 'node:path';
 
 import { type ParsedFlags, getBoolean, getInt, getString } from '../cli/args.js';

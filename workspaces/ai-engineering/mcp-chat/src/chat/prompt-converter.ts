@@ -1,4 +1,4 @@
-import type { ChatMessage } from '@workspaces/packages/llm-client';
+import type { ChatMessage } from '@workspaces/llm-client';
 
 import type { McpGetPromptResult } from '../client/mcp-client.js';
 

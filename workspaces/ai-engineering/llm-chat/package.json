@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@workspaces/cli-output": "workspace:*",
-    "@workspaces/packages/llm-client": "workspace:*"
+    "@workspaces/llm-client": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

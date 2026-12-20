@@ -19,7 +19,7 @@ Mapping the diagram's generic actors onto this workspace:
 
 - **Our Server / MCP Client** — the CLI chatbot. It owns the stdio MCP client and orchestrates the turn.
 - **MCP Server** — the in-memory document server exposing `read_doc_contents`, `edit_document`, the `docs://` resources, and the `format` prompt.
-- **Claude** — the Anthropic API, reached through `@workspaces/packages/llm-client`.
+- **Claude** — the Anthropic API, reached through `@workspaces/llm-client`.
 - **Github** — only an illustrative external system in the source diagram. This workspace has no external backend; the document store lives inside the MCP server.
 
 The sequence is: the client fetches the tool list (`ListTools`) from the server, sends the query plus tools to Claude, receives a `ToolUse`, calls the tool on the server (`CallTool`), feeds the tool result back to Claude, and streams the final answer to the user.
@@ -69,7 +69,7 @@ cp .env.example .env
 pnpm install
 ```
 
-`.env` reads `ANTHROPIC_API_KEY` and optional `ANTHROPIC_MODEL`. The model defaults to `DEFAULT_MODEL` from `@workspaces/packages/llm-client`.
+`.env` reads `ANTHROPIC_API_KEY` and optional `ANTHROPIC_MODEL`. The model defaults to `DEFAULT_MODEL` from `@workspaces/llm-client`.
 
 ## Scripts
 

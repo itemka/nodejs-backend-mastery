@@ -7,7 +7,7 @@ import type {
   LlmToolDefinition,
   LlmToolResultBlock,
   LlmToolUseBlock,
-} from '@workspaces/packages/llm-client';
+} from '@workspaces/llm-client';
 
 import type { McpToolManager } from './mcp-tool-manager.js';
 import type { ChatOptions, Messages } from './types.js';

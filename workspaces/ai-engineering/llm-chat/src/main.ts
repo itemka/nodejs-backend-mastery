@@ -1,5 +1,5 @@
-import { createProvider } from '@workspaces/packages/llm-client';
-import type { LlmAnthropicWebSearchToolDefinition } from '@workspaces/packages/llm-client';
+import { createProvider } from '@workspaces/llm-client';
+import type { LlmAnthropicWebSearchToolDefinition } from '@workspaces/llm-client';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 

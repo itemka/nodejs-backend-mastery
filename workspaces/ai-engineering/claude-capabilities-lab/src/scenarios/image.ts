@@ -2,7 +2,7 @@ import {
   createAnthropicClient,
   createAnthropicProvider,
   type LlmContentBlock,
-} from '@workspaces/packages/llm-client';
+} from '@workspaces/llm-client';
 
 import { type ParsedFlags, getBoolean, getInt, getString } from '../cli/args.js';
 import { loadConfig } from '../config/env.js';
