@@ -47,7 +47,9 @@ const URL_PATTERN =
 // The one form the check can resolve.
 const CHECKED_URL_PATTERN = /^https:\/\/github\.com\/itemka\/agent-toolkit\/(?:blob|tree)\//;
 // Like GitHub's autolinks, a bare URL does not take the punctuation after it.
+// A link destination, an <autolink>, or a reference definition keeps it.
 const TRAILING_PUNCTUATION_PATTERN = /[.,:;!?*_~]+$/;
+const DESTINATION_START_PATTERN = /(?:\]\(\s*<?|<|^\s{0,3}\[[^\]]+\]:\s*<?)$/;
 const LINK_PATTERN = /\]\(\s*<?[^)\s>]+>?(?:\s+"[^"]*")?\s*\)/g;
 const NAME_PATTERN = /(?<![\w-])kit-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])/g;
 const HAS_NAME_PATTERN = new RegExp(NAME_PATTERN.source);
@@ -191,7 +193,10 @@ const checkFile = (path, toolkit, problems) => {
     const urlSpans = [];
 
     for (const match of prose.matchAll(URL_PATTERN)) {
-      const url = match[0].replace(TRAILING_PUNCTUATION_PATTERN, '');
+      const isBare = !DESTINATION_START_PATTERN.test(
+        prose.slice(prose.lastIndexOf('\n', match.index - 1) + 1, match.index),
+      );
+      const url = isBare ? match[0].replace(TRAILING_PUNCTUATION_PATTERN, '') : match[0];
       const end = match.index + url.length;
       urlSpans.push([match.index, end]);
       if (!CHECKED_URL_PATTERN.test(url)) {

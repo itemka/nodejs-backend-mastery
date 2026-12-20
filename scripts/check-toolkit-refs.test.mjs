@@ -179,12 +179,19 @@ describe('check-toolkit-refs', () => {
         `See ${BASE}/blob/main/README.md. Read ${BASE}/blob/main/skills/kit-plan/SKILL.md#plan-artifact-policy, then`,
         `${BASE}/tree/main/skills: or ${BASE}/blob/main/GONE.md?`,
         '',
+        `[link](${BASE}/blob/main/README.md.) and <${BASE}/blob/main/README.md.>`,
+        '',
+        `[ref]: ${BASE}/blob/main/README.md.`,
+        '',
       ].join('\n'),
     });
 
     assert.equal(result.status, 1);
     assert.match(result.stderr, /README\.md:2 -> .*\/blob\/main\/GONE\.md$/m);
-    assert.doesNotMatch(result.stderr, /README\.md:1|\/skills:/);
+    assert.doesNotMatch(result.stderr, /README\.md:1 |\/skills:/);
+    // A link destination keeps the punctuation, so README.md. is a missing path.
+    assert.equal(result.stderr.match(/README\.md:4 -> .*\/README\.md\.$/gm)?.length, 2);
+    assert.match(result.stderr, /README\.md:6 -> .*\/README\.md\.$/m);
   });
 
   it('reports toolkit links in a form the check cannot verify', () => {
