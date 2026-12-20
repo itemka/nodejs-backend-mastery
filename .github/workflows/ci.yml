@@ -68,7 +68,8 @@ jobs:
                 ;;
             esac
 
-            # docs_only: every changed file is Markdown or under docs/ (cheap quality steps only).
+            # docs_only: every changed file is Markdown or under docs/. It skips lint, types,
+            # tests, and builds; Gitleaks and SonarCloud still run (see those jobs).
             case "$f" in
               docs/* | *.md)
                 ;;
@@ -216,10 +217,11 @@ jobs:
       - name: Build all workspaces
         run: pnpm run build
 
+  # Runs on docs-only changes too: docs can leak secrets.
   security:
     name: Audit / Gitleaks
     needs: [detect, quality]
-    if: always() && needs.detect.outputs.docs_only != 'true' && ( github.event_name == 'pull_request' || github.ref == 'refs/heads/main' )
+    if: always() && ( github.event_name == 'pull_request' || github.ref == 'refs/heads/main' )
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -234,10 +236,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # Runs on docs-only changes too. Branch protection requires the "SonarCloud Code Analysis"
+  # check, which only the SonarCloud app reports after a scan, so skipping the scan blocks
+  # the PR. Sonar analyses only workspace src/ code, so a docs-only scan has no new code.
   sonarcloud:
     name: SonarCloud
     needs: [detect, quality]
-    if: always() && needs.detect.outputs.docs_only != 'true' && ( github.event_name == 'pull_request' || github.ref == 'refs/heads/main' )
+    if: always() && ( github.event_name == 'pull_request' || github.ref == 'refs/heads/main' )
     runs-on: ubuntu-latest
     permissions:
       contents: read
