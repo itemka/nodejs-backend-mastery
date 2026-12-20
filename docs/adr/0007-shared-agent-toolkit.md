@@ -1,6 +1,6 @@
 # ADR-0007: Shared Agent Toolkit
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Decision date:** 2026-12-14
 - **Recorded:** 2026-12-14. Partly retrospective: the toolkit was planned from 2026-11-12 and
   was built and tested before this record.
