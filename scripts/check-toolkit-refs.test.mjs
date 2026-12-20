@@ -183,6 +183,8 @@ describe('check-toolkit-refs', () => {
         '',
         `[ref]: ${BASE}/blob/main/README.md.`,
         '',
+        `In emphasis: _${BASE}/blob/main/README.md_ and _${BASE}/blob/main/GONE.md_`,
+        '',
       ].join('\n'),
     });
 
@@ -192,6 +194,9 @@ describe('check-toolkit-refs', () => {
     // A link destination keeps the punctuation, so README.md. is a missing path.
     assert.equal(result.stderr.match(/README\.md:4 -> .*\/README\.md\.$/gm)?.length, 2);
     assert.match(result.stderr, /README\.md:6 -> .*\/README\.md\.$/m);
+    // A URL in _emphasis_ is checked, without the closing underscore.
+    assert.equal(result.stderr.match(/README\.md:8 -> /g)?.length, 1);
+    assert.match(result.stderr, /README\.md:8 -> .*\/blob\/main\/GONE\.md$/m);
   });
 
   it('reports toolkit links in a form the check cannot verify', () => {
@@ -203,13 +208,14 @@ describe('check-toolkit-refs', () => {
         '<https://raw.githubusercontent.com/itemka/agent-toolkit/main/README.md>',
         '[e](https://github.com/Itemka/agent-toolkit/blob/main/README.md)',
         `[repo](${BASE}), [clone](${BASE}.git), and [PR 14](${BASE}/pull/14)`,
+        '_www.github.com/itemka/agent-toolkit/blob/main/README.md_',
         '',
       ].join('\n'),
     });
 
     assert.equal(result.status, 1);
     assert.match(result.stderr, /in a form the check cannot verify/);
-    for (const line of [1, 2, 3, 4, 5])
+    for (const line of [1, 2, 3, 4, 5, 7])
       assert.match(result.stderr, new RegExp(String.raw`guide\.md:${line} -> `));
     assert.match(
       result.stderr,

@@ -41,9 +41,10 @@ const DOC_PATHS = ['AGENTS.md', 'CLAUDE.md', 'README.md', '.agents', '.claude', 
 const isInScope = (path) =>
   path.endsWith('.md') && !path.startsWith('docs/plan-') && !path.startsWith('.claude/worktrees/');
 
-// Any link to a toolkit file or folder, in each spelling GitHub serves.
+// Any link to a toolkit file or folder, in each spelling GitHub serves. The
+// lookbehind leaves out `_`, so a URL in _emphasis_ is still found.
 const URL_PATTERN =
-  /(?<![\w./-])(?:https?:\/\/)?(?:www\.)?(?:github\.com\/itemka\/agent-toolkit\/(?:blob|tree|raw|blame)\/|raw\.githubusercontent\.com\/itemka\/agent-toolkit\/)[^\s)>"'`]*/gi;
+  /(?<![A-Za-z0-9./-])(?:https?:\/\/)?(?:www\.)?(?:github\.com\/itemka\/agent-toolkit\/(?:blob|tree|raw|blame)\/|raw\.githubusercontent\.com\/itemka\/agent-toolkit\/)[^\s)>"'`]*/gi;
 // The one form the check can resolve.
 const CHECKED_URL_PATTERN = /^https:\/\/github\.com\/itemka\/agent-toolkit\/(?:blob|tree)\//;
 // Like GitHub's autolinks, a bare URL does not take the punctuation after it.
