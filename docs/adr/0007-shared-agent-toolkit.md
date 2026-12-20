@@ -17,7 +17,9 @@ The reusable part now lives in [agent-toolkit](https://github.com/itemka/agent-t
 extracted with its Git history from commit `4af76fd`: 21 skills, 11 role specs, 6 checklists,
 `rules/project.md`, `rules/change-discipline.md`, and their Claude and Codex adapters, 88 files
 in all. Its `install.sh` links the skills and Claude roles into the user's home folder, copies the
-Codex roles, and adds its always-on rules, so Claude Code and Codex load them in every folder.
+Codex roles, and links its always-on rules as the user-level `CLAUDE.md` and Codex `AGENTS.md`
+when those files are missing or empty (otherwise it prints the line to add), so Claude Code and
+Codex load them in every folder.
 This was checked on the owner's laptop with Claude Code 2.1.314 (desktop app 2.1.345) and Codex
 0.177.4. On 2026-12-14 all 88 files still matched: 45 byte for byte, and 43 adapters differ only
 in the path they point to.
@@ -38,7 +40,8 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
   removed here.
 - **References.** Entry points name toolkit skills by name and link to no path in a user's home
   folder. Other docs link to files and folders on agent-toolkit's `main` branch.
-- **Names.** A project skill or subagent does not reuse a toolkit name.
+- **Names.** A project skill or subagent never takes a `kit-` name, the prefix of every toolkit
+  skill and role.
 - **Rules.** Since 2026-12-20 this repository keeps no copy of the toolkit's always-on rules.
   `project.md` and `change-discipline.md` were deleted, and their one project fact, the
   generated-files list, moved to `repo-map.md` § _Generated Files_. Before that, `AGENTS.md`
@@ -51,7 +54,8 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
 - **Cloud route: not adopted.** Claude cloud sessions, including the phone app, load the clone's
   `.claude/` files and the skills enabled on the claude.ai account, not `~/.claude/`. After this
   change they get this repository's rules, hooks, and project skill, but no toolkit skills or
-  roles. Uploading the toolkit skills to the account is an optional later step.
+  roles. Uploading the toolkit skills to the account was an optional later step; the owner dropped
+  it on 2026-12-18.
 
 ## Consequences
 
@@ -64,8 +68,8 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
 - Sessions without the toolkit (Claude cloud and phone sessions, Cursor, Copilot) get no generic
   always-on rules from this repository, only `repo-map.md`, the hooks, and the checks. Accepted on
   2026-12-20, so that sessions with the toolkit do not read the same rules twice.
-- The moved files still carry some wording and links from this repository. The toolkit's own
-  audit removes them; this repository does not edit them.
+- The moved files carried some wording and links from this repository. The toolkit's audits
+  removed them by 2026-12-20; this repository did not edit them.
 - Documentation links follow the latest toolkit changes without edits when the installer pin
   moves. They can describe a newer version than `@claude` installs. An upstream rename can
   break the next CI run even if this repository's docs have not changed.
@@ -93,8 +97,8 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
   checks the remaining skill adapter and the path-scoped rules, and fails on any relative Markdown
   link in `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, or `docs/` (except `docs/plan-*`)
   whose target is missing.
-- A new reusable skill, role, or checklist goes to agent-toolkit. A project-only skill gets a name
-  the toolkit does not use.
+- A new reusable skill, role, or checklist goes to agent-toolkit. A project skill or subagent never
+  takes a `kit-` name.
 - `TOOLKIT_SHA` in `claude.yml` must be a full 40-character SHA; the workflow stops before Claude
   runs if it is not.
 - `pnpm run check:toolkit-refs` fetches agent-toolkit's `main` once per CI run. It requires

@@ -1,6 +1,6 @@
 # Repo Map
 
-Project-specific orientation for AI agents. Keep this file easy to edit when copied into another project.
+Project-specific orientation for AI agents.
 
 ## Shape
 
