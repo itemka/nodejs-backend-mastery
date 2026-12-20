@@ -221,7 +221,7 @@ jobs:
   security:
     name: Audit / Gitleaks
     needs: [detect, quality]
-    if: always() && ( github.event_name == 'pull_request' || github.ref == 'refs/heads/main' )
+    if: ${{ !cancelled() && ( github.event_name == 'pull_request' || github.ref == 'refs/heads/main' ) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -242,7 +242,7 @@ jobs:
   sonarcloud:
     name: SonarCloud
     needs: [detect, quality]
-    if: always() && ( github.event_name == 'pull_request' || github.ref == 'refs/heads/main' )
+    if: ${{ !cancelled() && ( github.event_name == 'pull_request' || github.ref == 'refs/heads/main' ) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
