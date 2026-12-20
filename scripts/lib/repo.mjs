@@ -6,6 +6,15 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+// Hooks can export absolute paths to the caller's repository and index.
+// Changing cwd alone does not isolate a Git command in another checkout.
+export const gitEnvForOtherRepo = () => {
+  const env = { ...process.env };
+  const keys = execFileSync('git', ['rev-parse', '--local-env-vars'], { encoding: 'utf8' });
+  for (const key of keys.trim().split(/\r?\n/)) delete env[key];
+  return env;
+};
+
 const candidateRoots = (payload = {}) => [
   process.env.CLAUDE_PROJECT_DIR,
   process.env.CODEX_PROJECT_DIR,

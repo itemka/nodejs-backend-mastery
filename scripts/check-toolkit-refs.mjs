@@ -22,6 +22,7 @@ import { join } from 'node:path';
 import * as ui from '@workspaces/cli-output';
 
 import { blankInlineCode, headingSlug, headingSlugs, proseLines } from './lib/markdown.mjs';
+import { gitEnvForOtherRepo } from './lib/repo.mjs';
 
 const WORKFLOW = '.github/workflows/claude.yml';
 const DOC_PATHS = ['AGENTS.md', 'CLAUDE.md', 'README.md', '.agents', '.claude', 'docs'];
@@ -31,19 +32,26 @@ const DOC_PATHS = ['AGENTS.md', 'CLAUDE.md', 'README.md', '.agents', '.claude', 
 const isInScope = (path) =>
   path.endsWith('.md') && !path.startsWith('docs/plan-') && !path.startsWith('.claude/worktrees/');
 
-const URL_PATTERN =
-  /https:\/\/github\.com\/itemka\/agent-toolkit\/(blob|tree)\/([^/\s)>"'`]+)\/([^\s)>"'`#?]*)(?:#([^\s)>"'`]*))?/g;
+const URL_PATTERN = /https:\/\/github\.com\/itemka\/agent-toolkit\/(?:blob|tree)\/[^\s)>"'`]+/g;
 const LINK_PATTERN = /\]\(\s*<?[^)\s>]+>?(?:\s+"[^"]*")?\s*\)/g;
 const NAME_PATTERN = /(?<![\w-])kit-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])/g;
+const QUALIFIER_AFTER = /^`?\s+(skill|role|subagent)\b/i;
+const QUALIFIER_BEFORE = /\b(skill|role|subagent)\s+`?$/i;
+const LIST_ITEM_PATTERN = /^\s*(?:[-+*]|\d{1,9}[.)])\s+/;
+const TABLE_DIVIDER_PATTERN = /^:?-+:?\s*\|/;
 const SECTION_PATTERN = /§\s*(_[^_]+_(?:\s*(?:,\s*and|,|and)\s*_[^_]+_)*)/g;
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
 
 class SetupError extends Error {}
 
+// Only toolkit commands change repositories. Keep the project's index for ls-files.
+let toolkitEnv;
 const git = (args, cwd) => {
   try {
+    if (cwd && !toolkitEnv) toolkitEnv = gitEnvForOtherRepo();
     return execFileSync('git', args, {
       cwd,
+      env: cwd ? toolkitEnv : process.env,
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -105,9 +113,13 @@ const toolkitReader = ({ root }, sha) => {
   return {
     hasFile: (path) => files.has(path),
     hasFolder: (path) => path === '' || [...files].some((file) => file.startsWith(`${path}/`)),
-    // The file a kit- name stands for: the skill, or else the role.
-    nameFile: (name) =>
-      [`skills/${name}/SKILL.md`, `agents/${name}.md`].find((path) => files.has(path)) ?? null,
+    // Only unqualified names default to the skill when both files exist.
+    nameFile: (name, qualifier) => {
+      const skill = `skills/${name}/SKILL.md`;
+      const role = `agents/${name}.md`;
+      if ((!qualifier || qualifier === 'skill') && files.has(skill)) return skill;
+      return qualifier !== 'skill' && files.has(role) ? role : null;
+    },
     slugs: (path) => {
       if (!slugs.has(path)) slugs.set(path, headingSlugs(git(['show', `${sha}:${path}`], root)));
       return slugs.get(path);
@@ -115,24 +127,35 @@ const toolkitReader = ({ root }, sha) => {
   };
 };
 
-const decodePath = (path) => {
+const decodeComponent = (value) => {
   try {
-    return decodeURIComponent(path).replace(/\/+$/, '');
+    return decodeURIComponent(value);
   } catch {
-    return path.replace(/\/+$/, '');
+    return value;
   }
 };
 
-// Consecutive non-blank prose lines, joined, with the line where each starts.
+// Join wrapped prose, keeping each list item and table row independent.
 const paragraphs = (markdown) => {
   const groups = [];
   let current = null;
+  let inTable = false;
   for (const { line, text } of proseLines(markdown)) {
     if (text.trim() === '') {
       current = null;
+      inTable = false;
       continue;
     }
-    if (current === null || line !== current.lastLine + 1) {
+    // A table can omit its outer pipes, including on compact rows like "a|b".
+    const row = text.trimStart();
+    inTable =
+      row.startsWith('|') || TABLE_DIVIDER_PATTERN.test(row) || (inTable && row.includes('|'));
+    if (
+      current === null ||
+      line !== current.lastLine + 1 ||
+      LIST_ITEM_PATTERN.test(text) ||
+      inTable
+    ) {
       current = { lastLine: line, starts: [], text: '' };
       groups.push(current);
     } else {
@@ -141,6 +164,7 @@ const paragraphs = (markdown) => {
     current.starts.push({ line, offset: current.text.length });
     current.text += text;
     current.lastLine = line;
+    if (inTable) current = null;
   }
   return groups;
 };
@@ -157,10 +181,13 @@ const checkFile = (path, toolkit, sha, problems) => {
     const urlSpans = [];
 
     for (const match of prose.matchAll(URL_PATTERN)) {
-      const [url, kind, ref, rawPath, anchor] = match;
+      const [url] = match;
+      const { pathname, hash } = new URL(url);
+      const [kind, ref, ...parts] = pathname.split('/').slice(3);
+      const anchor = decodeComponent(hash.slice(1));
       const end = match.index + url.length;
       urlSpans.push([match.index, end]);
-      const filePath = decodePath(rawPath);
+      const filePath = decodeComponent(parts.join('/')).replace(/\/+$/, '');
       references.push({ end, file: kind === 'blob' && filePath.endsWith('.md') ? filePath : null });
       if (ref !== sha) problems.ref.push(`${at(match.index)} -> ${url} (uses ${ref})`);
       const exists = kind === 'blob' ? toolkit.hasFile(filePath) : toolkit.hasFolder(filePath);
@@ -181,7 +208,10 @@ const checkFile = (path, toolkit, sha, problems) => {
     for (const match of paragraph.text.matchAll(NAME_PATTERN)) {
       const end = match.index + match[0].length;
       if (urlSpans.some(([start, stop]) => match.index >= start && end <= stop)) continue;
-      const file = toolkit.nameFile(match[0]);
+      const qualifier =
+        QUALIFIER_AFTER.exec(paragraph.text.slice(end)) ??
+        QUALIFIER_BEFORE.exec(paragraph.text.slice(0, match.index));
+      const file = toolkit.nameFile(match[0], qualifier?.[1].toLowerCase());
       if (file === null) problems.name.push(`${at(match.index)} -> ${match[0]}`);
       references.push({ end, file });
     }
@@ -203,7 +233,7 @@ const checkFile = (path, toolkit, sha, problems) => {
 
 const main = () => {
   const pin = readPin();
-  const docs = git(['ls-files', '-z', '--cached', '--', ...DOC_PATHS], process.cwd())
+  const docs = git(['ls-files', '-z', '--cached', '--', ...DOC_PATHS])
     .split('\0')
     .filter((path) => isInScope(path) && existsSync(path));
   const opened = openToolkit(pin);

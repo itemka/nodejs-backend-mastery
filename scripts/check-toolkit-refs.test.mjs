@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, beforeEach, describe, it } from 'node:test';
 
+import { gitEnvForOtherRepo } from './lib/repo.mjs';
+
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SCRIPT_PATH = join(REPO_ROOT, 'scripts', 'check-toolkit-refs.mjs');
 const BASE = 'https://github.com/itemka/agent-toolkit';
+const fixtureEnv = gitEnvForOtherRepo();
+delete fixtureEnv.AGENT_TOOLKIT_DIR;
 
 const git = (cwd, ...args) =>
   execFileSync(
@@ -22,16 +26,8 @@ const git = (cwd, ...args) =>
       'commit.gpgsign=false',
       ...args,
     ],
-    { cwd, encoding: 'utf8' },
+    { cwd, encoding: 'utf8', env: fixtureEnv },
   ).trim();
-
-// The parent environment without AGENT_TOOLKIT_DIR, so a tester's own setting
-// cannot leak into a run.
-const withoutToolkitDir = () => {
-  const env = { ...process.env };
-  delete env.AGENT_TOOLKIT_DIR;
-  return env;
-};
 
 const writeFiles = (root, files) => {
   for (const [path, contents] of Object.entries(files)) {
@@ -62,6 +58,7 @@ describe('check-toolkit-refs', () => {
         '',
       ].join('\n'),
       'skills/kit-plan/plan-file-template.md': '# Template\n',
+      'skills/kit-debug/SKILL.md': '# Debug\n\n## Safety Rules\n',
       'agents/kit-debug.md': '# Debug\n\n## Boundaries\n',
     });
     git(toolkitDir, 'add', '-A');
@@ -96,7 +93,7 @@ describe('check-toolkit-refs', () => {
     return spawnSync(process.execPath, [SCRIPT_PATH], {
       cwd: repoDir,
       encoding: 'utf8',
-      env: { ...withoutToolkitDir(), ...env },
+      env: { ...fixtureEnv, ...env },
     });
   };
 
@@ -135,19 +132,42 @@ describe('check-toolkit-refs', () => {
     );
   });
 
-  for (const [label, link] of [
-    ['a missing file', `blob/${sha}/skills/kit-old/SKILL.md`],
-    ['a missing folder', `tree/${sha}/rules`],
-    ['a folder linked as a file', `blob/${sha}/skills/kit-plan`],
+  for (const [label, kind, path] of [
+    ['a missing file', 'blob', 'skills/kit-old/SKILL.md'],
+    ['a missing folder', 'tree', 'rules'],
+    ['a folder linked as a file', 'blob', 'skills/kit-plan'],
   ]) {
     it(`rejects a link to ${label}`, () => {
+      const link = `${kind}/${sha}/${path}`;
       const result = run({ '.agents/README.md': `# Agents\n\n[x](${BASE}/${link})\n` });
 
       assert.equal(result.status, 1);
+      assert.doesNotMatch(result.stderr, /do not use TOOLKIT_SHA/);
       assert.match(result.stderr, /to a path that .* does not have/);
       assert.match(result.stderr, /\.agents\/README\.md:3 -> /);
     });
   }
+
+  it('checks the pin on a tree root even without a trailing slash', () => {
+    const result = run({
+      'README.md': `[head](${BASE}/tree/main) and [pinned](${BASE}/tree/${sha})`,
+    });
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /\/tree\/main \(uses main\)/);
+    assert.doesNotMatch(result.stderr, /to a path that/);
+  });
+
+  it('checks heading fragments after a query string', () => {
+    const url = `${BASE}/blob/${sha}/README.md?ref=docs`;
+    const result = run({
+      'README.md': `[valid](${url}#update-or-remove) and [broken](${url}#deleted)`,
+    });
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /README\.md\?ref=docs#deleted/);
+    assert.doesNotMatch(result.stderr, /#update-or-remove/);
+  });
 
   it('rejects an anchor that no heading creates, including one inside a code block', () => {
     const result = run({
@@ -194,6 +214,49 @@ describe('check-toolkit-refs', () => {
     assert.doesNotMatch(result.stderr, /§ Plan Artifact Policy/);
   });
 
+  it('uses the named role or skill when both have the same name', () => {
+    const result = run({
+      'AGENTS.md': [
+        'Use the `kit-debug` role § _Boundaries_.',
+        'Use the kit-debug skill § _Safety Rules_.',
+        'Use the `kit-debug` subagent § _Safety Rules_.',
+        'Use the `kit-debug` skill § _Boundaries_.',
+        'Use the role `kit-debug` § _Boundaries_.',
+      ].join('\n'),
+    });
+
+    assert.equal(result.status, 1);
+    assert.doesNotMatch(result.stderr, /AGENTS\.md:[125] ->/);
+    assert.match(result.stderr, /AGENTS\.md:3 -> agents\/kit-debug\.md § Safety Rules/);
+    assert.match(result.stderr, /AGENTS\.md:4 -> skills\/kit-debug\/SKILL\.md § Boundaries/);
+  });
+
+  it('keeps section references within the same list item or table row', () => {
+    const result = run({
+      'docs/guide.md': [
+        '- The `kit-plan` skill § _Plan Artifact Policy_.',
+        '- See `repo-map.md` § _Config And CI_.',
+        '1. Use the kit-debug role',
+        '   § _Missing_.',
+        '2. See `repo-map.md` § _Local_.',
+        '',
+        '| File | Section |',
+        '| --- | --- |',
+        '| kit-debug role | § _Boundaries_ |',
+        '| repo-map.md | § _Local_ |',
+        '',
+        'File|Section',
+        '---|---',
+        'kit-plan|§ _Plan Artifact Policy_',
+        'repo-map.md|§ _Local_',
+      ].join('\n'),
+    });
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /guide\.md:4 -> agents\/kit-debug\.md § Missing/);
+    assert.doesNotMatch(result.stderr, /§ (Config And CI|Local|Boundaries)/);
+  });
+
   it('ignores fenced code, links in inline code, untracked files, and docs/plan-* files', () => {
     writeFiles(repoDir, { 'docs/untracked.md': 'The `kit-gone` skill.\n' });
     const result = run({
@@ -231,18 +294,31 @@ describe('check-toolkit-refs', () => {
     assert.match(result.stderr, /AGENT_TOOLKIT_DIR .* has no commit a{40}/);
   });
 
-  it('fetches TOOLKIT_SHA from TOOLKIT_URL when AGENT_TOOLKIT_DIR is not set', () => {
-    writeFiles(repoDir, {
-      '.github/workflows/claude.yml': workflow({ url: `file://${toolkitDir}` }),
-      'AGENTS.md': 'Use the `kit-plan` skill § _Plan Artifact Policy_.\n',
-    });
-    git(repoDir, 'add', '-A');
-    const result = spawnSync(process.execPath, [SCRIPT_PATH], {
-      cwd: repoDir,
-      encoding: 'utf8',
-      env: withoutToolkitDir(),
-    });
+  it('reads the local toolkit independently of the project Git environment', () => {
+    const result = run(
+      { 'AGENTS.md': 'Use the `kit-plan` skill § _Plan Artifact Policy_.' },
+      {
+        env: {
+          AGENT_TOOLKIT_DIR: toolkitDir,
+          GIT_DIR: join(repoDir, '.git'),
+          GIT_WORK_TREE: repoDir,
+        },
+      },
+    );
 
     assert.equal(result.status, 0, result.stderr);
+  });
+
+  it('fetches TOOLKIT_SHA outside the project when AGENT_TOOLKIT_DIR is not set', () => {
+    const result = run(
+      {
+        '.github/workflows/claude.yml': workflow({ url: `file://${toolkitDir}` }),
+        'AGENTS.md': 'Use the `kit-plan` skill § _Plan Artifact Policy_.\n',
+      },
+      { env: { GIT_DIR: join(repoDir, '.git'), GIT_WORK_TREE: repoDir } },
+    );
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(existsSync(join(repoDir, '.git', 'FETCH_HEAD')), false);
   });
 });
