@@ -48,5 +48,5 @@ dated `2026.06.28` tag in both local scripts and CI.
   to regenerate the committed views; the commands and pin live in [`package.json`](../../package.json).
 - The path-scoped [`docs-architecture.yml`](../../.github/workflows/docs-architecture.yml)
   workflow validates the DSL and diffs a fresh export against committed output.
-- Follow the [generated-files rule](../../.agents/rules/change-discipline.md): edit the DSL and
-  regenerate output instead of editing `docs/architecture/generated/**` by hand.
+- Follow the [generated-files rule](../../.agents/rules/repo-map.md#generated-files): edit the
+  DSL and regenerate output instead of editing `docs/architecture/generated/**` by hand.

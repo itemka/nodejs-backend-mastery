@@ -7,10 +7,9 @@ Keep `.agents/` as the source of truth. Add or edit files here only when Claude
 Code needs a tool-native location, such as project subagents, skills, or slash
 commands.
 
-Shared skills and the `kit-*` subagents come from
-[agent-toolkit](https://github.com/itemka/agent-toolkit), installed for the user, so this folder
-has no copies of them. Do not add a project skill or subagent with a toolkit name: an installed
-skill wins over a project skill with the same name, and a project subagent hides the installed one.
+Shared skills and the `kit-*` subagents come from agent-toolkit, installed for the user; see
+[../.agents/README.md](../.agents/README.md) § _Shared Toolkit_. Never give a project skill or
+subagent a `kit-` name.
 
 Discovery notes:
 

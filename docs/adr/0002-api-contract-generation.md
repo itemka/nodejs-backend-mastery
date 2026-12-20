@@ -50,5 +50,5 @@ UI at `/docs/` outside production.
   contract and Swagger UI, while the
   [product contract tests](../../workspaces/apps/shop-mvc-express/tests/api/products.test.ts)
   compare implemented responses with the document.
-- Follow the [generated-files rule](../../.agents/rules/change-discipline.md): change schemas or
-  the document builder, then regenerate `docs/openapi.json`.
+- Follow the [generated-files rule](../../.agents/rules/repo-map.md#generated-files): change
+  schemas or the document builder, then regenerate `docs/openapi.json`.

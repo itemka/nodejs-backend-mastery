@@ -6,7 +6,7 @@ behavior in executable scripts and keep tool adapters thin.
 - Codex wiring: [../../.codex/hooks.json](../../.codex/hooks.json)
 - Claude wiring: [../../.claude/settings.json](../../.claude/settings.json)
 - Hook design guidance:
-  [../skills/kit-designing-hooks/SKILL.md](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-designing-hooks/SKILL.md)
+  [kit-designing-hooks skill](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-designing-hooks/SKILL.md)
 
 ## Current Hooks
 
@@ -107,7 +107,7 @@ node --test .agents/hooks/test-changed-workspaces.test.mjs
 ```
 
 Run the broader changed-file validation explicitly when needed (see
-[../skills/kit-validate/SKILL.md](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-validate/SKILL.md)):
+[kit-validate skill](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-validate/SKILL.md)):
 
 ```sh
 pnpm run validate:changed
@@ -118,5 +118,5 @@ its cache/network.
 
 ## References
 
-- Codex hooks: <https://developers.openai.com/codex/hooks>
+- Codex hooks: <https://learn.chatgpt.com/docs/hooks>
 - Claude Code hooks: <https://code.claude.com/docs/en/hooks>

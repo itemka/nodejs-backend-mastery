@@ -14,7 +14,7 @@ Root entry points stay thin:
 
 ## What Belongs Here
 
-- Always-on rules for this repository.
+- Always-on rules that only this repository needs, such as its repo map.
 - Hook scripts run by AI tool lifecycle events.
 - Skills that only make sense in this repository, such as
   `architecture-diagrams`.
@@ -39,9 +39,9 @@ handoff summary, or that plan file — is decided by the toolkit's
 
 ## Folder Map
 
-- [rules/](./rules/) — Small always-on instructions that every AI tool should
-  follow before editing the repo. Keep these concise because they are likely
-  to be loaded often.
+- [rules/](./rules/) — [repo-map.md](./rules/repo-map.md): this repository's
+  layout, commands, and generated files. The generic always-on rules come from
+  agent-toolkit's `AGENTS.md`; this repository keeps no copy of them.
 - [skills/](./skills/) — Skills that depend on this repository. Today only
   [architecture-diagrams](./skills/architecture-diagrams/SKILL.md), which
   follows this repository's Structurizr model and Mermaid conventions.
@@ -55,11 +55,6 @@ Claude-native path-scoped rules live in `.claude/rules/` and are a time-boxed pi
 [ADR-0004](../docs/adr/0004-path-scoped-claude-rules.md): each file declares `paths` globs, holds
 Claude Code product behavior only, and carries nothing another tool must also know.
 
-The [kit-grill-me](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-grill-me/SKILL.md) skill is a permanent, one-time exception to
-[ADR-0003](../docs/adr/0003-ai-agent-surface-promotion-bar.md)'s repetition requirement, approved
-by the repository owner on **2026-10-20**: it was added before the usual 2–3 prompted runs. The
-exception does not change the ADR's bar for other surfaces.
-
 ## AI-Agent Guidance Rule
 
 `.agents/skills/` holds this repository's own skills. Reusable skills, role
@@ -67,14 +62,18 @@ specs, and checklists live in agent-toolkit; change them there, not here.
 Tool-specific adapters under `.claude/`, `.codex/`, `.cursor/`, and `.github/`
 stay thin and link back to the portable source.
 
+Before adding a surface here, check it against
+[ADR-0003](../docs/adr/0003-ai-agent-surface-promotion-bar.md)'s bar and rejection table.
+
 When a workflow lives inside a tool adapter, move the durable content into the
 matching skill first and make the adapter point to it.
 
 When adding or renaming a project skill, keep the folder name equal to the
 frontmatter `name`, update this index, and add the thin Claude adapter
-`.claude/skills/<name>/SKILL.md`. Do not reuse a toolkit skill or role name: in
-Claude Code an installed skill wins over a project skill with the same name and
-a project subagent hides the installed one, and Codex lists both skills.
+`.claude/skills/<name>/SKILL.md`. Never give a project skill or subagent a
+`kit-` name: in Claude Code an installed skill wins over a project skill with
+the same name and a project subagent hides the installed one, and Codex lists
+both skills.
 
 Which surface a new instruction belongs on — always-on rule, path-scoped rule,
 skill, or hook — is decided by the toolkit's `kit-maintain-agent-docs` skill
@@ -111,7 +110,8 @@ skill bodies into adapter files.
 - The `@claude` workflow installs a reviewed commit. To update it, change only
   `TOOLKIT_SHA` in [claude.yml](../.github/workflows/claude.yml).
 - Claude cloud sessions, including the phone app, do not load the toolkit. They
-  get this repository's rules, hooks, and project skill only.
+  get this repository's repo map, hooks, project skill, and path-scoped rule
+  only, without the toolkit's always-on rules.
 - A fresh clone validates without the toolkit: `pnpm run validate:all` does not
   read it.
 
@@ -126,7 +126,7 @@ locations and behavior:
 - Claude Code skills: <https://code.claude.com/docs/en/skills>
 - Claude Code subagents: <https://code.claude.com/docs/en/subagents>
 - Claude Skill authoring best practices (vendor): <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>
-- OpenAI Codex: <https://developers.openai.com/codex>
+- OpenAI Codex: <https://learn.chatgpt.com/docs>
 - Cursor rules and AGENTS.md: <https://cursor.com/docs/context/rules>
 - AGENTS.md standard: <https://agents.md>
 
@@ -148,15 +148,3 @@ before adopting it.
 - Community examples: <https://github.com/addyosmani/agent-skills/>
 - Community directories: <https://skills.sh/>
 - Community directories: <https://mcp.directory/skills>
-
-## Reuse In Another Project
-
-1. Install agent-toolkit for the user. It brings the skills, roles,
-   checklists, and generic always-on rules.
-2. Add a thin root `AGENTS.md` that links to the project's rule files.
-3. Write a `rules/repo-map.md` for that repo's layout, commands, and production
-   boundaries.
-4. Add project-only skills, hooks, and tool adapters only when needed.
-
-Keep project-specific details in `rules/repo-map.md`. Keep reusable workflows
-in agent-toolkit.
