@@ -128,5 +128,6 @@ Do not edit these by hand. Change their sources, then run the owning command:
   even when the package's own checks pass. CI also runs audit (Dependency Review), secret
   scanning (Gitleaks), and SonarCloud when available (token/fork conditions apply).
 - A docs-only change (only Markdown files or files under `docs/`) skips lint, typecheck, tests,
-  and builds. Gitleaks and SonarCloud still run, so every required check reports.
+  and builds. Gitleaks and SonarCloud still run, so every required check reports on PRs from
+  this repository.
 - When `.agents/skills/` changes, keep [.agents/README.md](../README.md) and tool-specific skill adapters in sync.
