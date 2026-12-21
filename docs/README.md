@@ -345,3 +345,5 @@ Representative questions:
 - A spec is ambiguous and your manager is unavailable. What do you do?
 
 Preparation rule: for every story, write down exact dates, numbers (users affected, latency, money saved), tools used, people roles (not names), and what you'd do differently. Vagueness kills a behavioral answer.
+
+<!-- Temporary line to test CI on a docs-only PR. Do not merge. -->
