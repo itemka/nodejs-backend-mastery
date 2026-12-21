@@ -1,6 +1,6 @@
 # ADR-0007: Shared Agent Toolkit
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Decision date:** 2026-12-14
 - **Recorded:** 2026-12-14. Partly retrospective: the toolkit was planned from 2026-11-12 and
   was built and tested before this record.
@@ -76,8 +76,10 @@ both skills. On the laptop, the toolkit `plan` skill replaced the project copy, 
   break the next CI run even if this repository's docs have not changed.
 - [ADR-0003](./0003-ai-agent-surface-promotion-bar.md) keeps governing this repository's own
   surfaces. Surfaces in agent-toolkit are decided there.
-- Rollback: revert the cutover PR to restore the local layer. Uninstall the toolkit first, or its
-  installed skills hide the restored project skills.
+- Rollback: revert [PR 99](https://github.com/itemka/nodejs-backend-mastery/pull/99), which
+  deleted the rule copies, and then the cutover PR
+  ([PR 93](https://github.com/itemka/nodejs-backend-mastery/pull/93)) to restore the local layer.
+  Uninstall the toolkit first, or its installed skills hide the restored project skills.
 
 ## Alternatives
 

@@ -52,7 +52,8 @@ pnpm run validate          # lint + format:check + typecheck + test
 pnpm run validate:all      # validate + check:secrets + check:adapters + check:mcp + build
 pnpm run validate:changed  # scoped checks for changed workspaces
 pnpm run check:secrets     # scan staged/tracked files for secret patterns
-pnpm run check:adapters    # verify .claude adapters map to .agents/
+pnpm run check:adapters    # verify agent adapters, path-scoped rules, and relative doc links
+pnpm run check:mcp         # verify .codex/config.toml matches .mcp.json
 pnpm run check:toolkit-refs # verify links and names against agent-toolkit's main branch
 ```
 
