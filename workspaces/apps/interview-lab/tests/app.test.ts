@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { Server } from 'node:http';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, it } from 'vitest';
+import { beforeAll, describe, it } from 'vitest';
 
 import { AppModule } from '../src/app.module.js';
 
@@ -13,10 +13,9 @@ describe('HTTP bootstrap', () => {
     const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = module.createNestApplication<INestApplication<Server>>();
     await app.init();
-  });
 
-  afterAll(async () => {
-    await app.close();
+    // Vitest runs this as teardown only when setup succeeds, so a setup error is not masked.
+    return () => app.close();
   });
 
   it('resolves the injected provider and serves health without a database', async () => {

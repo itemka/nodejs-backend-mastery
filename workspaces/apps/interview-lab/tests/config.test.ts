@@ -21,8 +21,9 @@ describe('environment boundary', () => {
   });
 
   it('does not include rejected values in configuration errors', () => {
+    // Match the whole message: a plain string would also accept one with the value appended.
     expect(() => validateEnvironment({ NODE_ENV: 'sensitive-value' })).toThrow(
-      'Invalid environment fields: NODE_ENV',
+      /^Invalid environment fields: NODE_ENV$/,
     );
   });
 });

@@ -13,7 +13,7 @@ export default defineConfig({
     }),
   ],
   test: {
-    env: { NODE_ENV: 'test', PORT: '3100' },
+    env: { HOST: '127.0.0.1', NODE_ENV: 'test', PORT: '3100' },
     environment: 'node',
     include: ['tests/**/*.test.ts', 'src/**/*.test.ts', 'src/**/*.spec.ts'],
     setupFiles: ['reflect-metadata'],
