@@ -1,10 +1,11 @@
 FROM node:24-bookworm-slim AS build
-RUN corepack enable && corepack prepare pnpm@10.33.0 --activate
+RUN corepack enable
 WORKDIR /workspace
 
 # Build context is the repository root, narrowed by Dockerfile.dockerignore.
-# Fetch from the lockfile alone so source edits reuse the cached dependency layer.
-COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+# Corepack takes the pnpm version from the root package.json `packageManager` field.
+# Fetch before copying sources so source edits reuse the cached dependency layer.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm fetch
 COPY . .
 RUN pnpm install --offline --frozen-lockfile --filter interview-lab...
