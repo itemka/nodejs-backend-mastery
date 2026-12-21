@@ -14,10 +14,10 @@
   },
   "dependencies": {
     "@workspaces/cli-output": "workspace:*",
-    "@workspaces/packages/llm-client": "workspace:*"
+    "@workspaces/llm-client": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^25.6.0",
+    "@types/node": "^24.19.5",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
     "vitest": "^4.1.5"

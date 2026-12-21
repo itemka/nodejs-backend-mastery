@@ -1,5 +1,5 @@
 {
-  "name": "@workspaces/packages/llm-client",
+  "name": "@workspaces/llm-client",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
@@ -24,7 +24,7 @@
     "dotenv": "^17.2.3"
   },
   "devDependencies": {
-    "@types/node": "^25.6.0",
+    "@types/node": "^24.19.5",
     "typescript": "^5.9.3",
     "vitest": "^4.1.5"
   }

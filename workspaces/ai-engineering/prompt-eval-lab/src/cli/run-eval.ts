@@ -1,5 +1,5 @@
 import * as ui from '@workspaces/cli-output';
-import { createProvider } from '@workspaces/packages/llm-client';
+import { createProvider } from '@workspaces/llm-client';
 
 import { loadConfig, loadEnvironment } from '../config/env.js';
 import { loadDataset } from '../datasets/load-dataset.js';

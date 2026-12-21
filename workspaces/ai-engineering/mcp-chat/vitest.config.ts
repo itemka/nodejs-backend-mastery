@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: {
-      '@workspaces/packages/llm-client': path.resolve(
+      '@workspaces/llm-client': path.resolve(
         import.meta.dirname,
         '../../packages/llm-client/src/index.ts',
       ),

@@ -8,8 +8,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
-      "@workspaces/packages/config": ["../../packages/config/src/index.ts"],
-      "@workspaces/packages/errors": ["../../packages/errors/src/index.ts"]
+      "@workspaces/config": ["../../packages/config/src/index.ts"],
+      "@workspaces/errors": ["../../packages/errors/src/index.ts"]
     }
   },
   "include": ["scripts/**/*.ts", "src/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]

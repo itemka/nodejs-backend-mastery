@@ -10,7 +10,7 @@ The [`.agents/`](../../.agents/README.md) layer carries 22 skills, 11 role specs
 6 checklists, plus 3 always-loaded rules and 11 hook scripts. Learning material arrives
 continuously and nearly every lecture suggests another surface; each addition is cheap to write
 and permanently expensive to carry. Which suggestions were declined, and why, previously lived
-only in temporary `docs/plan-*.md` files that [plan/SKILL.md](../../.agents/skills/plan/SKILL.md)
+only in temporary `docs/plan-*.md` files that [kit-plan/SKILL.md](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-plan/SKILL.md)
 § _Plan Artifact Policy_ keeps unstaged and uncommitted (verified 2026-07-25: no plan file has
 ever landed on `main`), so the same conclusions were re-derived each round.
 
@@ -44,13 +44,21 @@ the same criteria at a higher cost. Product docs, roadmap topics ([`docs/_todo/`
 and templates ([`docs/templates/`](../templates/)) are exempt while they stay reference material
 read on demand; a template that acquires a load trigger has become a surface.
 
+**Scope note, 2026-12-20.** [ADR-0007](./0007-shared-agent-toolkit.md) moved the reusable skills,
+role specs, and checklists to agent-toolkit on 2026-12-14. Since then this bar governs only this
+repository's own surfaces: `.agents/rules/`, `.agents/hooks/`, the `architecture-diagrams` skill,
+`.claude/rules/`, and their adapters. Reusable surfaces are decided in agent-toolkit. The table
+rows for reusable surfaces and the `kit-grill-me` exception (approved on 2026-10-20, before the
+usual 2–3 prompted runs) stay as history. This dated note records the scope change instead of a
+superseding ADR.
+
 ## Consequences
 
 - Genuinely useful patterns are adopted late: a good idea waits for repetitions that may take
   weeks to accumulate. This is the price of keeping the layer small enough to trust.
 - Growth is pushed into existing files, and content bolted into a host skill whose description
   no longer advertises it becomes unfindable. An extend decision therefore re-runs
-  [maintain-agent-docs](../../.agents/skills/maintain-agent-docs/SKILL.md) § _Skill Behavior
+  [kit-maintain-agent-docs](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-maintain-agent-docs/SKILL.md) § _Skill Behavior
   Validation_ before it counts as done.
 - This is a single-author repository: the compliance check below is a written self-check, not an
   independent reviewer gate.
@@ -60,17 +68,17 @@ read on demand; a template that acquires a load trigger has become a surface.
 Standing rejections — a living list, maintained per `Compliance`. Most revisit triggers are felt
 rather than detected: a recurring urge to add a rejected surface counts as its trigger firing.
 
-| Rejected surface                    | Evidence                                                                                                                                                                                                                                                                                                                 | Revisit trigger                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| `release-notes` skill               | `gh release list` returns no releases; [docs/templates/release-notes.md](../templates/release-notes.md) already carries the format                                                                                                                                                                                       | Two release notes have been written by hand                             |
-| `backlog-grooming` skill            | `gh issue list --state all` returns no issues, ever                                                                                                                                                                                                                                                                      | GitHub Issues becomes a real backlog                                    |
-| `status-report` skill               | No tracker, no sprint boundary, no cost or token telemetry, no audience                                                                                                                                                                                                                                                  | A real reporting cadence with real data sources exists                  |
-| `ai-finops` skill                   | Model routing belongs in [improve-token-usage](../../.agents/skills/improve-token-usage/SKILL.md); dirty context already lives there, repeated work is owned by [`.agents/skills/`](../../.agents/skills/) plus this ADR, and looping is bounded by [coding-discipline](../../.agents/skills/coding-discipline/SKILL.md) | A metered AI bill that someone other than the author must account for   |
-| `ai-sdlc-orchestration` skill       | Restates `plan`, `implement`, `code-review`, and `validate`; fan-out is owned by `subagent-orchestration`                                                                                                                                                                                                                | A sequencing need appears that no existing skill owns                   |
-| Green/Yellow/Red review zones       | [code-review](../../.agents/skills/code-review/SKILL.md) § _Parallel Specialist Review_ routes by diff size, axis count, and needed depth; § _Pass 1 — Triage and scope_ classifies touched areas                                                                                                                        | The existing routing misroutes a real review                            |
-| Definition-of-Ready entry gate      | [plan-file-template.md](../../.agents/skills/plan/plan-file-template.md) gates entry with `Goal`, `Scope And Non-Goals`, and `Context And Assumptions`, and exit with a `Done when:` per step; neither is machine-checked                                                                                                | Plans repeatedly start without a stated goal or acceptance condition    |
-| `docs/reports/YYYY-MM.md` tree      | `git log` already records what was built; the only reader is the author                                                                                                                                                                                                                                                  | An audience outside this repository needs periodic reports              |
-| A second AI-inventory registry file | External access — the field an AI bill of materials exists for — is already recorded per server in [docs/mcp-servers.md](../mcp-servers.md), and no `.agents/` surface reaches outside the repo on its own; [`.agents/README.md`](../../.agents/README.md) covers the categories and adapter map                         | A compliance requirement needs a per-surface field neither file carries |
+| Rejected surface                    | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                               | Revisit trigger                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `release-notes` skill               | `gh release list` returns no releases; [docs/templates/release-notes.md](../templates/release-notes.md) already carries the format                                                                                                                                                                                                                                                                                                                     | Two release notes have been written by hand                             |
+| `backlog-grooming` skill            | `gh issue list --state all` returns no issues, ever                                                                                                                                                                                                                                                                                                                                                                                                    | GitHub Issues becomes a real backlog                                    |
+| `status-report` skill               | No tracker, no sprint boundary, no cost or token telemetry, no audience                                                                                                                                                                                                                                                                                                                                                                                | A real reporting cadence with real data sources exists                  |
+| `ai-finops` skill                   | Model routing belongs in [kit-improve-token-usage](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-improve-token-usage/SKILL.md); dirty context already lives there, repeated work is owned by [agent-toolkit skills](https://github.com/itemka/agent-toolkit/tree/main/skills) plus this ADR, and looping is bounded by [kit-coding-discipline](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-coding-discipline/SKILL.md) | A metered AI bill that someone other than the author must account for   |
+| `ai-sdlc-orchestration` skill       | Restates `kit-plan`, `kit-implement`, `kit-code-review`, and `kit-validate`; fan-out is owned by `kit-subagent-orchestration`                                                                                                                                                                                                                                                                                                                          | A sequencing need appears that no existing skill owns                   |
+| Green/Yellow/Red review zones       | [kit-code-review](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-code-review/SKILL.md) § _Parallel Specialist Review_ routes by diff size, axis count, and needed depth; § _Pass 1 — Triage and scope_ classifies touched areas                                                                                                                                                                                                          | The existing routing misroutes a real review                            |
+| Definition-of-Ready entry gate      | [plan-file-template.md](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-plan/plan-file-template.md) gates entry with `Goal`, `Scope And Non-Goals`, and `Context And Assumptions`, and exit with a `Done when:` per step; neither is machine-checked                                                                                                                                                                                      | Plans repeatedly start without a stated goal or acceptance condition    |
+| `docs/reports/YYYY-MM.md` tree      | `git log` already records what was built; the only reader is the author                                                                                                                                                                                                                                                                                                                                                                                | An audience outside this repository needs periodic reports              |
+| A second AI-inventory registry file | External access — the field an AI bill of materials exists for — is already recorded per server in [docs/mcp-servers.md](../mcp-servers.md), and no `.agents/` surface reaches outside the repo on its own; [`.agents/README.md`](../../.agents/README.md) covers the categories and adapter map                                                                                                                                                       | A compliance requirement needs a per-surface field neither file carries |
 
 Two structural alternatives were weighed:
 
@@ -84,8 +92,8 @@ Two structural alternatives were weighed:
 
 - A change that adds a surface states its repetitions, trigger, contract, and validation in the
   PR or commit description, or states that it is a time-boxed pilot and when it will be revisited.
-- [maintain-agent-docs](../../.agents/skills/maintain-agent-docs/SKILL.md) § _Structural Review_
-  checks new-surface candidates against this ADR's criteria and rejection table before other
-  structural work proceeds.
+- Before adding a surface here, check it against this ADR's criteria and rejection table. The
+  toolkit's `kit-maintain-agent-docs` skill § _Structural Review_ runs a generic form of the same
+  check, without this table.
 - A rejection whose revisit trigger fires is resolved by editing its row in place with a dated
   note; superseding this record is reserved for changing the criteria or the governed scope.

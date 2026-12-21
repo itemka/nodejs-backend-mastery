@@ -38,4 +38,4 @@ Questions? <Point readers to the appropriate support or project channel.>
 - **Bad:** `- Fix payment bug`
 - **Good:** `- Customers can now complete card payments without timeout errors (previously the payment form could time out at checkout).`
 
-Prepared by the [delivery role](../../.agents/agents/delivery.md). Use [pr-description](../../.agents/skills/pr-description/SKILL.md) for reviewer-facing PR text instead.
+Prepared by the [kit-delivery role](https://github.com/itemka/agent-toolkit/blob/main/agents/kit-delivery.md). Use [kit-pr-description](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-pr-description/SKILL.md) for reviewer-facing PR text instead.

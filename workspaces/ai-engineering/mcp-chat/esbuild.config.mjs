@@ -19,5 +19,5 @@ await build({
   outbase: 'src',
   platform: 'node',
   sourcemap: true,
-  target: 'node22',
+  target: 'node24',
 });

@@ -1,4 +1,4 @@
-import { HttpError, NotFoundError } from '@workspaces/packages/errors';
+import { HttpError, NotFoundError } from '@workspaces/errors';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 

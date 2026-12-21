@@ -5,7 +5,7 @@ import {
   createAnthropicProvider,
   DEFAULT_FILES_API_BETA,
   type LlmContentBlock,
-} from '@workspaces/packages/llm-client';
+} from '@workspaces/llm-client';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';

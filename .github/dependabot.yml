@@ -1,0 +1,15 @@
+# Keeps the actions in .github/workflows current, so runtime deprecations such as
+# Node 20 surface as one quarterly PR instead of CI annotations.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: quarterly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: ci
+      include: scope

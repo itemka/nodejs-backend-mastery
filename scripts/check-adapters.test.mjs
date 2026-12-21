@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
@@ -128,6 +128,152 @@ describe('check-adapters subagent discovery', () => {
 
       assert.equal(result.status, 1);
       assert.match(result.stderr, /invalid `name`/);
+    });
+  }
+});
+
+describe('check-adapters skill adapters', () => {
+  let tempDir;
+
+  beforeEach(() => {
+    tempDir = mkdtempSync(join(tmpdir(), 'check-adapters-test-'));
+  });
+
+  afterEach(() => {
+    rmSync(tempDir, { force: true, recursive: true });
+  });
+
+  const writeSkill = (root, name, contents = `---\nname: ${name}\n---\nBody.\n`) => {
+    mkdirSync(join(tempDir, root, 'skills', name), { recursive: true });
+    writeFileSync(join(tempDir, root, 'skills', name, 'SKILL.md'), contents);
+  };
+
+  const runCheck = () =>
+    spawnSync(process.execPath, [SCRIPT_PATH], { cwd: tempDir, encoding: 'utf8' });
+
+  it('accepts a project skill with its Claude adapter', () => {
+    writeSkill('.agents', 'diagrams');
+    writeSkill('.claude', 'diagrams');
+
+    const result = runCheck();
+
+    assert.equal(result.status, 0, result.stderr);
+  });
+
+  it('rejects a Claude skill adapter without a project skill', () => {
+    writeSkill('.claude', 'diagrams');
+
+    const result = runCheck();
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /adapters without a matching \.agents\/ source/);
+    assert.match(result.stderr, /\.claude\/skills\/diagrams\/SKILL\.md/);
+  });
+
+  it('rejects a project skill without a Claude adapter', () => {
+    writeSkill('.agents', 'diagrams');
+
+    const result = runCheck();
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /portable sources without a \.claude\/ adapter/);
+  });
+
+  it('rejects a Claude skill adapter over the line limit', () => {
+    writeSkill('.agents', 'diagrams');
+    writeSkill('.claude', 'diagrams', `---\nname: diagrams\n---\n${'Line.\n'.repeat(30)}`);
+
+    const result = runCheck();
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /adapters exceed 30-line limit/);
+  });
+});
+
+describe('check-adapters Markdown links', () => {
+  let tempDir;
+
+  beforeEach(() => {
+    tempDir = mkdtempSync(join(tmpdir(), 'check-adapters-test-'));
+    mkdirSync(join(tempDir, 'docs', 'adr'), { recursive: true });
+    writeFileSync(join(tempDir, 'docs', 'adr', 'README.md'), '# ADRs\n');
+  });
+
+  afterEach(() => {
+    rmSync(tempDir, { force: true, recursive: true });
+  });
+
+  const writeDoc = (path, contents) => {
+    const filePath = join(tempDir, path);
+    mkdirSync(dirname(filePath), { recursive: true });
+    writeFileSync(filePath, contents);
+    return spawnSync(process.execPath, [SCRIPT_PATH], { cwd: tempDir, encoding: 'utf8' });
+  };
+
+  it('accepts links that resolve or point outside the repository', () => {
+    const result = writeDoc(
+      'AGENTS.md',
+      [
+        '- [ADRs](docs/adr/README.md#index) and [folder](docs/adr/)',
+        '- [root](/docs/adr/README.md) and [spaced](<docs/adr/README.md>)',
+        '- ![image](docs/adr/README.md "title")',
+        '- [toolkit](https://github.com/itemka/agent-toolkit) and [mail](mailto:a@b.c)',
+        '- [anchor](#top) and [placeholder](…)',
+        '',
+      ].join('\n'),
+    );
+
+    assert.equal(result.status, 0, result.stderr);
+  });
+
+  it('reports a missing target with its file and line', () => {
+    const result = writeDoc(
+      '.agents/README.md',
+      '# Agents\n\nSee [plan](./skills/plan/SKILL.md).\n',
+    );
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /relative Markdown links with a missing target/);
+    assert.match(result.stderr, /\.agents\/README\.md:3 -> \.\/skills\/plan\/SKILL\.md/);
+  });
+
+  it('resolves a link from the folder of the file that holds it', () => {
+    const result = writeDoc('docs/adr/0001-x.md', '[index](./README.md) and [wrong](docs/x.md)\n');
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /docs\/adr\/0001-x\.md:1 -> docs\/x\.md/);
+    assert.doesNotMatch(result.stderr, /-> \.\/README\.md/);
+  });
+
+  for (const [label, path] of [
+    ['CLAUDE.md', 'CLAUDE.md'],
+    ['a .claude/ file', '.claude/README.md'],
+    ['a docs/ file', 'docs/guide.md'],
+  ]) {
+    it(`checks links in ${label}`, () => {
+      const result = writeDoc(path, '[gone](missing.md)\n');
+
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /-> missing\.md/);
+    });
+  }
+
+  it('ignores links inside fenced code blocks and inline code', () => {
+    const result = writeDoc(
+      'docs/guide.md',
+      ['```md', '[gone](missing.md)', '```', '', 'Write `[gone](missing.md)` like this.', ''].join(
+        '\n',
+      ),
+    );
+
+    assert.equal(result.status, 0, result.stderr);
+  });
+
+  for (const path of ['docs/plan-cutover.md', '.claude/worktrees/feature/docs/guide.md']) {
+    it(`skips ${path}`, () => {
+      const result = writeDoc(path, '[gone](missing.md)\n');
+
+      assert.equal(result.status, 0, result.stderr);
     });
   }
 });

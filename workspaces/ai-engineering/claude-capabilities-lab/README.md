@@ -1,7 +1,7 @@
 # claude-capabilities-lab
 
 Terminal lab for manually testing Claude-specific Anthropic capabilities through
-[`@workspaces/packages/llm-client`](../../packages/llm-client) and the
+[`@workspaces/llm-client`](../../packages/llm-client) and the
 `@anthropic-ai/sdk`. Scenarios are intentionally scoped and require a real
 `ANTHROPIC_API_KEY` for live runs. Unit tests use fake providers and mocked SDK
 clients; **no live Anthropic calls are made in CI**.

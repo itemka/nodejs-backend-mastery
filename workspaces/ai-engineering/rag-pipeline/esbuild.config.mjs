@@ -15,5 +15,5 @@ await build({
   outfile: 'dist/server.js',
   platform: 'node',
   sourcemap: true,
-  target: 'node22',
+  target: 'node24',
 });

@@ -3,7 +3,7 @@
   "compilerOptions": {
     "noEmit": true,
     "paths": {
-      "@workspaces/packages/errors": ["../../packages/errors/src/index.ts"]
+      "@workspaces/errors": ["../../packages/errors/src/index.ts"]
     }
   },
   "include": ["src/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]

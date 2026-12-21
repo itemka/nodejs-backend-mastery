@@ -6,22 +6,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Claude Code Notes
 
-Project rules, repo layout, and change discipline are imported from `AGENTS.md` → `.agents/rules/{project,repo-map,change-discipline}.md`. Read those first — they are the source of truth and apply to every AI agent. Do not duplicate their content here.
+`AGENTS.md`, imported above, is the entry point for every AI agent. It links [.agents/rules/repo-map.md](.agents/rules/repo-map.md) for repo layout, commands, and generated files; the always-on rules come from agent-toolkit's `AGENTS.md`. Do not duplicate their content here.
 
 ### Where to find things
 
 - Commands and checks: [.agents/rules/repo-map.md](.agents/rules/repo-map.md) § _Commands And Checks_.
 - Workspace layout (apps, AI engineering examples, shared packages): same file, § _Apps_, _AI Engineering_, _Packages_.
 - Context-loading policy (what to load eagerly vs. on demand): same file, § _Context Loading Policy_.
-- Progress and handoff state for work in flight lives in the file-backed plan: [.agents/skills/plan/SKILL.md](.agents/skills/plan/SKILL.md) § _Plan Artifact Policy_.
+
+### Shared toolkit
+
+Shared `kit-*` skills and subagents come from [agent-toolkit](https://github.com/itemka/agent-toolkit), installed for the user; see [.agents/README.md](.agents/README.md) § _Shared Toolkit_. Never give a project skill or subagent a `kit-` name.
 
 ### Claude-specific adapters (thin pointers into `.agents/`)
 
-- `.claude/skills/<name>/SKILL.md` — Claude-native skill adapters; bodies live in `.agents/skills/<name>/SKILL.md`.
-- `.claude/agents/*.md` — project subagents (backend-architect, code-review, debug, delivery, implement, maintain-agent-docs, plan, security-reviewer, task-analyst, tests, update-docs).
+- `.claude/skills/architecture-diagrams/SKILL.md` — the only project skill adapter; its body lives in `.agents/skills/architecture-diagrams/SKILL.md`.
+- `.claude/rules/*.md` — path-scoped rules (pilot, [ADR-0004](docs/adr/0004-path-scoped-claude-rules.md)).
 - `.claude/settings.json` — permissions allowlist and hook wiring.
 
-When editing skills or agents, follow the design rule in [.agents/README.md](.agents/README.md): keep adapters thin and link back to `.agents/`. Run `pnpm run check:adapters` to verify the link map and that every subagent still satisfies Claude Code's discovery contract.
+When editing the project skill or rules, follow the design rule in [.agents/README.md](.agents/README.md): keep adapters thin and link back to `.agents/`. Run `pnpm run check:adapters` to verify the adapter map, the path-scoped rules, that any project subagent satisfies Claude Code's discovery contract, and that relative Markdown links in the agent docs and `docs/` resolve.
 
 ### Lifecycle hooks
 
@@ -32,10 +35,10 @@ When editing skills or agents, follow the design rule in [.agents/README.md](.ag
 - `UserPromptSubmit` → `inject-git-context.mjs` → injects a small git-status header.
 - `Stop` → `stop-checks.mjs` → scoped typecheck on changed workspaces, then scoped tests.
 
-Hook map and smoke-test snippets: [.agents/hooks/README.md](.agents/hooks/README.md). Design guidance: [.agents/skills/designing-hooks/](.agents/skills/designing-hooks/).
+Hook map and smoke-test snippets: [.agents/hooks/README.md](.agents/hooks/README.md). Design guidance: the toolkit's `kit-designing-hooks` skill.
 
 ### MCP
 
-Project MCP config is in `.mcp.json`, which is tracked and holds `${VAR}` references instead of credentials. `pnpm run sync-mcp` generates the tracked `.codex/config.toml`; `pnpm run check:mcp` fails on stale output in CI and before a commit. Credential values live in the untracked `.mcp.env` and reach a client through `pnpm mcp:run <command>`. Configuration guidance: [.agents/skills/configuring-mcp/](.agents/skills/configuring-mcp/).
+Project MCP config is in `.mcp.json`, which is tracked and contains no credentials. `pnpm run sync-mcp` generates the tracked `.codex/config.toml`; `pnpm run check:mcp` fails on stale output in CI and before a commit. Credential values live in the untracked `.mcp.env`; GitHub MCP loads them at server startup, while other clients can use `pnpm mcp:run <command>`. Configuration guidance: the toolkit's `kit-configuring-mcp` skill.
 
 Approved servers and access postures are documented in [docs/mcp-servers.md](docs/mcp-servers.md).

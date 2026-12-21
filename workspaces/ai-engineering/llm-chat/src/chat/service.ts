@@ -8,7 +8,7 @@ import type {
   LlmToolInputStreamEvent,
   LlmToolResultBlock,
   LlmToolUseBlock,
-} from '@workspaces/packages/llm-client';
+} from '@workspaces/llm-client';
 
 import { executeToolUse } from '../tools/runner.js';
 import type { ClientToolRuntime } from '../tools/runner.js';

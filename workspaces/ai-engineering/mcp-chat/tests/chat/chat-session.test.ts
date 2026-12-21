@@ -4,7 +4,7 @@ import type {
   LlmResponse,
   LlmToolResultBlock,
   LlmToolUseBlock,
-} from '@workspaces/packages/llm-client';
+} from '@workspaces/llm-client';
 import { describe, expect, it } from 'vitest';
 
 import { createChatSession } from '../../src/chat/chat-session.js';

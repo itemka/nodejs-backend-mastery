@@ -10,7 +10,7 @@
   `sonar.qualitygate.wait=true` (`.github/workflows/ci.yml`); the active quality profile and
   historical findings live in SonarCloud and are not verifiable from the repo alone.
 - Dependency Review (`fail-on-severity: high`, GitHub advisory DB) on PRs, plus Gitleaks for
-  secret scanning on every non-docs-only CI run. There is no local SAST tool (for example
+  secret scanning on every PR and push to `main`. There is no local SAST tool (for example
   Semgrep) today. The former `pnpm dlx audit-ci --high` step was removed: npm retired the
   legacy audit endpoints it depended on, so it always failed with `ERR_PNPM_AUDIT_BAD_RESPONSE`.
   There is no Trivy step in this repo's CI.

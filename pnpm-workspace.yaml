@@ -3,14 +3,18 @@ packages:
   - workspaces/ai-engineering/*
   - workspaces/packages/*
 
-ignoredBuiltDependencies:
-  - "@scarf/scarf"
-  - esbuild
-  - llm-checker
+# No dependency needs its install script. Skip install telemetry, binary downloads
+# and the CLI welcome message. The @google/genai script is a no-op, and the
+# protobufjs script only prints a version warning.
+allowBuilds:
+  "@google/genai": false
+  "@scarf/scarf": false
+  "@swc/core": false
+  esbuild: false
+  llm-checker: false
+  protobufjs: false
 
 overrides:
-  # Nest pins Multer 2.2.0; >=2.3.0 fixes GHSA-535w-7cp7-47q4, GHSA-qfvm-cv95-jqjf and GHSA-wc9g-mqfw-jrwm.
-  "@nestjs/platform-express>multer": ^2.3.0
   fast-uri: ^3.1.2
   hono: ">=4.12.25 <5"
   qs: ^6.15.2

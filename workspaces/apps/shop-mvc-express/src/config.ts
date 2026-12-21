@@ -1,4 +1,4 @@
-import type { DeploymentEnv } from '@workspaces/packages/config';
+import type { DeploymentEnv } from '@workspaces/config';
 
 import { env } from './env';
 

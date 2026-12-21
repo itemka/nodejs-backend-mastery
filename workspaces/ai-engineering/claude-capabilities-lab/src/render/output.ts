@@ -1,10 +1,5 @@
 import * as ui from '@workspaces/cli-output';
-import type {
-  LlmContentBlock,
-  LlmResponse,
-  LlmSource,
-  LlmUsage,
-} from '@workspaces/packages/llm-client';
+import type { LlmContentBlock, LlmResponse, LlmSource, LlmUsage } from '@workspaces/llm-client';
 
 const MAX_EXCERPT = 120;
 

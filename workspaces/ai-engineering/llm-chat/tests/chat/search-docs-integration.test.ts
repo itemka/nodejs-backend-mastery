@@ -1,4 +1,4 @@
-import type { LlmProvider, LlmRequest, LlmResponse } from '@workspaces/packages/llm-client';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@workspaces/llm-client';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createChatService } from '../../src/chat/service.js';

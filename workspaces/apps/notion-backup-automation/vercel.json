@@ -1,0 +1,58 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "functions": {
+    "api/health.ts": {
+      "maxDuration": 10
+    },
+    "api/mcp.ts": {
+      "maxDuration": 30
+    },
+    "api/jobs/process/[jobId].ts": {
+      "maxDuration": 300,
+      "includeFiles": "../../../node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/**"
+    },
+    "api/cron/daily.ts": {
+      "maxDuration": 300,
+      "includeFiles": "../../../node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/**"
+    },
+    "api/integrations/telegram.ts": {
+      "maxDuration": 30
+    },
+    "api/oauth/[action].ts": {
+      "maxDuration": 120
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/home"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/api/privacy"
+    },
+    {
+      "source": "/terms",
+      "destination": "/api/terms"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    },
+    {
+      "source": "/oauth/google/callback",
+      "destination": "/api/oauth/google-callback"
+    },
+    {
+      "source": "/oauth/google/reauth",
+      "destination": "/api/oauth/google-reauth"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/daily",
+      "schedule": "0 4 * * *"
+    }
+  ]
+}

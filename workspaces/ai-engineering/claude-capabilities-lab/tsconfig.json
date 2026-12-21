@@ -3,7 +3,7 @@
   "compilerOptions": {
     "noEmit": true,
     "paths": {
-      "@workspaces/packages/llm-client": ["../../packages/llm-client/src/index.ts"]
+      "@workspaces/llm-client": ["../../packages/llm-client/src/index.ts"]
     }
   },
   "include": ["src/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]

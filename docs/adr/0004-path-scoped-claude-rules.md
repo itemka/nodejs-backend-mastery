@@ -11,9 +11,10 @@ The always-on entry surface — [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../
 [`.agents/rules/`](../../.agents/rules/) — was 340 lines and roughly 21 KB before this change,
 loaded in full before any skill, checklist, or source file. Part of it applies to a minority of
 sessions:
-[change-discipline.md](../../.agents/rules/change-discipline.md) names three generated artifacts
-by path, and [repo-map.md](../../.agents/rules/repo-map.md) carries per-workspace and per-command
-detail across 108 lines.
+`change-discipline.md` (removed on 2026-12-20; its list is now in
+[repo-map.md](../../.agents/rules/repo-map.md) § _Generated Files_) names three generated
+artifacts by path, and [repo-map.md](../../.agents/rules/repo-map.md) carries per-workspace
+and per-command detail across 108 lines.
 
 A 2026-09-17 review of certification material against this repository surfaced one piece of
 guidance with no viable home: how Claude Code itself behaves when a workflow drives it — print
@@ -23,7 +24,7 @@ It matters
 only while editing [`.github/workflows/`](../../.github/workflows/); an always-on rule would
 charge every session for it, and a skill would never be reached by someone editing YAML. (The
 other homeless item from the same review, synchronous versus batch Anthropic API processing, went
-to [improve-token-usage](../../.agents/skills/improve-token-usage/SKILL.md) § _Processing Mode_,
+to [kit-improve-token-usage](https://github.com/itemka/agent-toolkit/blob/main/skills/kit-improve-token-usage/SKILL.md) § _Processing Mode_,
 which [ADR-0003](./0003-ai-agent-surface-promotion-bar.md) already names as the home for cost and
 model routing.)
 
