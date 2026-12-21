@@ -4,14 +4,15 @@ A small NestJS workspace for backend interview experiments. One lab proves one
 concept with the minimum executable code. Finish when you can explain the result,
 the failure case, and a production trade-off.
 
-Your Notion interview sprint chooses what to study. This workspace holds runnable
-evidence. Use Orders/Checkout
+The Notion interview sprint owns what to study, the daily routine and the gap log.
+This workspace holds only runnable labs and their run notes. Use Orders/Checkout
 when a domain helps; runtime, SQL and AWS experiments can stand alone.
 
 ## Start here
 
-Prerequisites: the repository's Node 24 and pnpm 10.33.0. Docker is needed only for
-container/data labs; an AWS account is needed only for live AWS exercises.
+Prerequisites: Node 24 and the pnpm version pinned in the root `package.json`
+(`corepack enable` picks it up). Docker is needed only for container/data labs; an
+AWS account is needed only for live AWS exercises.
 
 From the repository root:
 
@@ -117,18 +118,11 @@ constraint are needed to discuss process restarts and multiple instances honestl
 Do not equate using a Nest guard with having solved authentication. Learn the
 token/session lifecycle and authorization rules underneath it.
 
-## Study loop and stop rule
+## When a lab is finished
 
-Choose one narrow topic → learn → inspect an example → explain without notes →
-run a tiny lab when useful → answer questions without hints → record weak points.
-For unfamiliar SQL concurrency, Docker and AWS deployment, execute the planned
-exercise even if the explanation sounds clear. Reading code is not execution.
-
-Allow 20–40 minutes for an ordinary micro-lab; AWS setup/deployment can take longer.
-Split the study day if necessary. Record a concrete next step instead of polishing.
-Keep interview gaps in Notion; put only execution notes and code-linked answers here.
-Update a roadmap topic only for the slice actually learned, using its existing
-status rules. A generated scaffold does not make NestJS, Docker or AWS "done".
+Stop once the experiment proves the concept and you can defend its limits. Then
+update the matching [roadmap topic](../../../docs/README.md) for the slice you
+learned, using its status rules. A scaffold does not make a topic "done".
 
 Next: [Docker exercises](docs/docker.md) and [AWS practice path](docs/aws.md).
 

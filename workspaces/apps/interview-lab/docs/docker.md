@@ -85,7 +85,7 @@ Do not use broad system-wide prune commands for this exercise.
 Finish by explaining a failed port binding, a bad container hostname, a lost
 ephemeral cache, and why a process health endpoint differs from dependency readiness.
 
-Primary references: [Node container guide](https://docs.docker.com/guides/nodejs/),
+Primary references: [Node image best practices](https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md),
 [multi-stage builds](https://docs.docker.com/build/building/multi-stage/),
 [Compose networking](https://docs.docker.com/compose/how-tos/networking/),
 [Compose startup order](https://docs.docker.com/compose/how-tos/startup-order/).
