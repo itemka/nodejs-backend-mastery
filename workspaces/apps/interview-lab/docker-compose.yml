@@ -26,7 +26,8 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: [CMD-SHELL, "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      # Use TCP: first-time setup runs a temporary server that listens only on the Unix socket.
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -36,6 +37,9 @@ services:
     image: redis:7.4-bookworm
     ports:
       - "127.0.0.1:${REDIS_PORT:-6380}:6379"
+    # Replaces the image's anonymous /data volume, which `docker compose down` leaves behind.
+    tmpfs:
+      - /data
     healthcheck:
       test: [CMD, redis-cli, ping]
       interval: 5s

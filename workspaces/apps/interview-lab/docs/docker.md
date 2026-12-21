@@ -59,9 +59,10 @@ until you implement a data lab.
    verify the row still remains.
 4. Explain named volumes vs bind mounts vs the container's writable filesystem.
 
-PostgreSQL uses a named volume. Redis uses ephemeral storage: cache loss is an
-expected scenario. Changing `POSTGRES_PASSWORD` does not change an existing
-database user's password inside an already initialized PostgreSQL volume.
+PostgreSQL uses a named volume. Redis keeps `/data` in memory (`tmpfs`), so its
+data is gone once the container stops: cache loss is an expected scenario.
+Changing `POSTGRES_PASSWORD` does not change an existing database user's password
+inside an already initialized PostgreSQL volume.
 
 Health checks and `--wait` help you wait for startup. `depends_on` without a
 health condition only establishes startup order; applications still need to cope

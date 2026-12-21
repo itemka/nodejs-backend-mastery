@@ -43,7 +43,7 @@ jobs:
         run: |
           test "$(curl --fail --silent http://localhost:3100/health)" = '{"status":"ok"}'
           docker compose exec -T api node -e "if (process.getuid() === 0) process.exit(1)"
-          docker compose exec -T postgres psql -U lab -d interview_lab -v ON_ERROR_STOP=1 -c 'SELECT 1;'
+          docker compose exec -T postgres psql -h 127.0.0.1 -U lab -d interview_lab -v ON_ERROR_STOP=1 -c 'SELECT 1;'
           test "$(docker compose exec -T redis redis-cli ping)" = 'PONG'
       - name: Show container logs on failure
         if: failure()
