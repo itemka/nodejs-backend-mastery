@@ -34,7 +34,7 @@ jobs:
       run:
         working-directory: workspaces/apps/interview-lab
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Configure disposable local services
         run: cp .env.example .env
       - name: Build and start API and data services
