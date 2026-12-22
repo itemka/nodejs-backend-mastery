@@ -51,15 +51,20 @@ Cleanup: API/stage, function, parameter, alarm, log group and lab-specific role/
 
 Evidence: working CDN request, denied direct request, cache behavior and the narrow
 bucket policy. Explain presigned URLs, lifecycle rules and storage classes.
-Cleanup: disable/delete the distribution, remove objects including any versions,
-then delete the bucket and associated lab-only access control.
+Cleanup: cancel the distribution's pricing plan if it has one, because AWS blocks
+deletion until the plan ends. A free plan ends at once; a paid plan runs to the end
+of the billing cycle, so avoid one here. Then disable/delete the distribution, remove
+objects including any versions, and delete the bucket and lab-only access control.
 
 ### C. DynamoDB access patterns
 
-1. Create an on-demand table for one access pattern, such as an order by ID.
+1. Write down one access pattern, such as an order by ID, and choose the partition
+   key and any sort key for it. Then create an on-demand table: its primary key
+   cannot be changed later.
 2. Write, get and query items; explain Query vs Scan before reaching for a scan.
 3. Use a conditional write to prevent a duplicate ID. Send it twice and explain
-   the second result. Add a sort key/GSI only if your chosen query requires one.
+   the second result. Add a GSI only if another query needs one; unlike the primary
+   key, it can be added to an existing table.
 
 Evidence: chosen key, a query and a rejected duplicate. Explain hot partitions,
 secondary indexes and eventual vs strongly consistent reads where supported.
@@ -68,11 +73,14 @@ Cleanup: table, backups/exports created by the lab and its narrow access policy.
 ### D. SQS, retries and dead letters
 
 1. Create a standard SQS queue, a DLQ and a redrive policy.
-2. Attach a tiny Lambda consumer with only the permissions it needs.
+2. Attach a tiny Lambda consumer with only the permissions it needs. Set
+   `BatchSize=1` on its event source mapping: the default is 10, and one failure
+   would also retry the messages that succeeded in the same batch.
 3. Send a successful message and a deliberately failing message. Observe retry
    visibility and eventual movement to the DLQ.
 4. Resend the same logical message. Explain why the consumer must be idempotent.
-   If using batches, implement/report partial batch failures and test a mixed batch.
+5. Then raise the batch size, enable `ReportBatchItemFailures`, return the failed
+   message IDs, and test a mixed batch: only the failed messages should be retried.
 
 Evidence: one successful consumption, one DLQ message, and duplicate handling.
 Explain visibility timeout vs retention, event-source retries vs Lambda async
@@ -112,10 +120,12 @@ and configure its target health checks. The first exercise needs no NAT gateway,
 ALB, domain or HTTPS endpoint because it serves only disposable health information
 to your IP. Do not use that layout for authentication or customer data.
 
-Cleanup: scale the service to zero and delete it, stop any standalone tasks, delete
-the cluster, ECR images/repository, log groups, alarms and lab-only IAM/network
-resources. Delete any ALB/listeners/target groups, NAT gateways and allocated IPs
-you added. Check every region used and review billing after usage has appeared.
+Cleanup: scale the service to zero and delete it, stop any standalone tasks, then
+deregister every task definition revision you created and delete the inactive
+revisions. Delete the cluster, ECR images/repository, log groups, alarms and lab-only
+IAM/network resources. Delete any ALB/listeners/target groups, NAT gateways and
+allocated IPs you added. Check every region used and review billing after usage has
+appeared.
 
 ### F. RDS and production data decisions
 

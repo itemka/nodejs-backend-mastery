@@ -18,11 +18,11 @@ From the repository root:
 
 ```bash
 pnpm install --frozen-lockfile
-cp workspaces/apps/interview-lab/.env.example workspaces/apps/interview-lab/.env
+cp -n workspaces/apps/interview-lab/.env.example workspaces/apps/interview-lab/.env
 pnpm --filter interview-lab dev
 ```
 
-Copy the example only on first setup; preserve an existing `.env`.
+`cp -n` leaves an existing `.env` unchanged, so the block is safe to repeat.
 In another terminal:
 
 ```bash
