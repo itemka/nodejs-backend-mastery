@@ -48,6 +48,7 @@ graph LR
       style 29 fill:#ffffff,stroke:#444444,color:#444444
     end
 
+    45-. "<div>Lists and calls the backup<br />tools</div><div style='font-size: 70%'>[MCP Streamable HTTP over HTTPS (Bearer)]</div>" .->25
     1-. "<div>Renews Google access from the<br />phone</div><div style='font-size: 70%'>[HTTPS (browser)]</div>" .->26
     26-. "<div>Signs the owner in, exchanges<br />the code and verifies the ID<br />token with the Web client</div><div style='font-size: 70%'>[OpenID Connect over HTTPS]</div>" .->36
     26-. "<div>Keeps the hashed sign-in<br />states, stores the Google<br />token envelope, and records<br />the probes</div><div style='font-size: 70%'>[Redis REST over HTTPS]</div>" .->39
@@ -96,6 +97,5 @@ graph LR
     28-. "<div>Pings Redis, stores and reads<br />the encrypted Notion session<br />and Google token, and keeps<br />the dev job's state, leases<br />and events</div><div style='font-size: 70%'>[Redis REST over HTTPS]</div>" .->39
     28-. "<div>Sends test messages and dev<br />backup reports through the<br />hub</div><div style='font-size: 70%'>[HTTPS POST (integration bearer)]</div>" .->30
     1-. "<div>Starts and follows backups</div><div style='font-size: 70%'></div>" .->45
-    45-. "<div>Lists and calls the backup<br />tools</div><div style='font-size: 70%'>[MCP Streamable HTTP over HTTPS (Bearer)]</div>" .->25
 
   end

@@ -46,11 +46,14 @@ graph LR
     style 44 fill:#8c8c8c,stroke:#626262,color:#ffffff
     45["<div style='font-weight: bold'>MCP client</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Claude Code (user scope),<br />Cursor or Codex, or a<br />claude.ai custom connector<br />that also works in the Claude<br />phone app, each sending the<br />backup server's bearer token.</div>"]
     style 45 fill:#8c8c8c,stroke:#626262,color:#ffffff
+    46["<div style='font-weight: bold'>interview-lab</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>NestJS workspace for small<br />backend interview<br />experiments; Docker and AWS<br />practice guides live<br />alongside it.</div>"]
+    style 46 fill:#ffffff,stroke:#444444,color:#444444
     5["<div style='font-weight: bold'>local-llm-playground</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Local-only LLM lab: chat,<br />streaming chat, multi-model<br />compare, and llm-checker<br />recommendations.</div>"]
     style 5 fill:#ffffff,stroke:#444444,color:#444444
     8["<div style='font-weight: bold'>rag-pipeline</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Retrieval-only RAG service:<br />markdown ingest, hybrid<br />vector + BM25 search with RRF<br />fusion.</div>"]
     style 8 fill:#ffffff,stroke:#444444,color:#444444
 
+    45-. "<div>Lists and calls the backup<br />tools</div><div style='font-size: 70%'>[MCP Streamable HTTP over HTTPS (Bearer)]</div>" .->21
     21-. "<div>Publishes the wakeup of a job<br />resumed after a re-login</div><div style='font-size: 70%'>[REST over HTTPS]</div>" .->42
     21-. "<div>Runs the canned checkAgent<br />decision</div><div style='font-size: 70%'>[REST over HTTPS (API key header)]</div>" .->44
     1-. "<div>Discovers the chat, inspects<br />webhook ownership, tests, and<br />configures the bot</div><div style='font-size: 70%'>[Terminal]</div>" .->30
@@ -62,6 +65,7 @@ graph LR
     42-. "<div>Delivers signed wakeups, the<br />_ping and _notion-login</div><div style='font-size: 70%'>[HTTPS POST (Upstash-Signature JWT)]</div>" .->21
     21-. "<div>Pings after each run, or<br />/fail when a sub-step threw</div><div style='font-size: 70%'>[HTTPS GET]</div>" .->43
     43-. "<div>Alerts when the pings stop</div><div style='font-size: 70%'>[Email]</div>" .->1
+    1-. "<div>Calls GET /health while<br />tracing the Nest request flow</div><div style='font-size: 70%'>[HTTP]</div>" .->46
     1-. "<div>Chats and compares models in<br />the browser</div><div style='font-size: 70%'></div>" .->5
     5-. "<div>Sends chat/completions<br />requests</div><div style='font-size: 70%'>[OpenAI-compatible HTTP]</div>" .->2
     1-. "<div>Chats in the terminal</div><div style='font-size: 70%'></div>" .->10
@@ -86,6 +90,5 @@ graph LR
     21-. "<div>Sends test messages and dev<br />backup reports through the<br />hub</div><div style='font-size: 70%'>[HTTPS POST (integration bearer)]</div>" .->30
     1-. "<div>Sends /start and /status to<br />the bot, taps report buttons,<br />and reads backup reports</div><div style='font-size: 70%'>[Telegram app]</div>" .->40
     1-. "<div>Starts and follows backups</div><div style='font-size: 70%'></div>" .->45
-    45-. "<div>Lists and calls the backup<br />tools</div><div style='font-size: 70%'>[MCP Streamable HTTP over HTTPS (Bearer)]</div>" .->21
 
   end

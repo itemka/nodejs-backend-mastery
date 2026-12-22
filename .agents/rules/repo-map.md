@@ -47,6 +47,7 @@ and path-scoped because raw output stays in the conversation transcript.
 - `workspaces/apps/local-llm-playground`: Express backend with a Vite/React client and shared schemas.
 - `workspaces/apps/notion-backup-automation`: independent Notion export/Drive backup worker, cron, MCP server, and authenticated Telegram hub integration.
 - `workspaces/apps/telegram-webhook-hub`: independently deployed universal bot webhook, integration routing, messaging, and bot setup; owns all Telegram Bot API access.
+- `workspaces/apps/interview-lab`: NestJS interview-practice workspace (`GET /health` bootstrap, Vitest + SWC) with a production Dockerfile, optional PostgreSQL/Redis Compose profiles, and Docker/AWS practice guides; individual labs are added per study topic.
 - README-only app scaffolds are not production-ready and are not expected to build unless their package config says otherwise.
 - Anything under `_todo`, scratch, or placeholder areas should not be treated as production-ready.
 
@@ -117,8 +118,10 @@ Do not edit these by hand. Change their sources, then run the owning command:
 - GitHub workflows: `.github/workflows/ci.yml`, `.github/workflows/claude.yml`,
   `.github/workflows/docs-architecture.yml` (path-scoped to `docs/architecture/**` and the
   workflow itself: validates the Structurizr DSL and diffs the committed generated Mermaid
-  output), and `.github/workflows/vercel-deployment-cleanup.yml` (on push to `main`: trims
-  old Vercel deployments of the Notion backup and Telegram hub apps).
+  output), `.github/workflows/interview-lab-container.yml` (path-scoped: builds the
+  interview-lab image and smoke-tests its Compose API, non-root user, PostgreSQL and Redis), and
+  `.github/workflows/vercel-deployment-cleanup.yml` (on push to `main`: trims old Vercel
+  deployments of the Notion backup and Telegram hub apps).
 - Dependabot: `.github/dependabot.yml` opens one grouped `ci(deps)` PR per quarter for
   GitHub Actions updates. Dependabot runs get no Actions secrets, so SonarCloud skips its scan
   on those PRs.

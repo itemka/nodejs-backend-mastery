@@ -67,6 +67,10 @@ workspace "nodejs-backend-mastery" "C4 model of the runnable apps in this monore
         gemini = softwareSystem "Gemini API" "Google AI Studio key: one structured-JSON supervisor decision per call, at temperature 0, from a content-free context; never a Vertex AI project." "External"
         mcpClient = softwareSystem "MCP client" "Claude Code (user scope), Cursor or Codex, or a claude.ai custom connector that also works in the Claude phone app, each sending the backup server's bearer token." "External"
 
+        interviewLab = softwareSystem "interview-lab" "NestJS workspace for small backend interview experiments; Docker and AWS practice guides live alongside it." {
+            interviewLabApi = container "NestJS API" "Module, controller and injected provider serving GET /health (process liveness only; no database connection yet)." "Node.js + NestJS"
+        }
+
         developer -> playgroundUi "Chats and compares models in the browser"
         playgroundUi -> playgroundApi "Calls REST + SSE endpoints" "JSON/SSE over HTTP"
         playgroundApi -> ollama "Sends chat/completions requests" "OpenAI-compatible HTTP"
@@ -146,6 +150,7 @@ workspace "nodejs-backend-mastery" "C4 model of the runnable apps in this monore
         notionBackupCron -> telegramHubMessages "Sends login warnings and lost-access alerts" "HTTPS POST (integration bearer)"
         notionBackupCron -> healthchecks "Pings after each run, or /fail when a sub-step threw" "HTTPS GET"
         healthchecks -> developer "Alerts when the pings stop" "Email"
+        developer -> interviewLabApi "Calls GET /health while tracing the Nest request flow" "HTTP"
     }
 
     views {

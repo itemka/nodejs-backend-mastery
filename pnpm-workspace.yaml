@@ -9,6 +9,7 @@ packages:
 allowBuilds:
   "@google/genai": false
   "@scarf/scarf": false
+  "@swc/core": false
   esbuild: false
   llm-checker: false
   protobufjs: false
